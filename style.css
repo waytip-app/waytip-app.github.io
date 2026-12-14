@@ -728,7 +728,7 @@ html[data-theme=app] .stars{color:var(--pink)}
 /* landing hero: sky, copy + search on one side, globe on the other */
 html[data-theme=app] .cover.landing{margin:0;background:none;box-shadow:none;border-radius:0;min-height:0;color:var(--ink);overflow:visible}
 html[data-theme=app] .cover.landing::after{display:none}
-html[data-theme=app] .landing .in{padding:24px 0 48px}
+html[data-theme=app] .landing .in{padding-top:24px;padding-bottom:48px}
 .hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:center;gap:clamp(16px,4vw,48px);min-height:calc(100svh - 90px)}
 .hero-copy{display:flex;flex-direction:column;gap:16px}
 html[data-theme=app] .landing h1{font-size:clamp(48px,7vw,88px);line-height:1.1;color:var(--ink);text-shadow:none;margin:0}
