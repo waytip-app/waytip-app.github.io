@@ -453,6 +453,14 @@ function rv(r, inS) {
     <div class="foot"><span>${inS ? 'בעונה שלכם · ' : ''}${MONTHS[r.month - 1]} ${r.year}</span><button class="lnk" data-rep="${r.id}">דיווח</button></div></article>`;
 }
 
+// כשהרשימה מתעדכנת (מקומות נוספים מהמפה או מה-AI) – הכרטיס שקוראים עכשיו נשאר באותו מקום על המסך
+function keepPlace() {
+  const cards = [...document.querySelectorAll('#web .pl')];
+  const top = cards.find((c) => c.getBoundingClientRect().bottom > 90);
+  if (!top || scrollY < 200) return () => {};
+  const name = top.dataset.n, y = top.getBoundingClientRect().top;
+  return () => { const el = [...document.querySelectorAll('#web .pl')].find((c) => c.dataset.n === name); if (el) window.scrollBy(0, el.getBoundingClientRect().top - y); };
+}
 function render() {
   if (!dest) return;
   drawFilters();
@@ -488,17 +496,19 @@ function render() {
   $('webSub').textContent = !web.length ? '' : `${W.length} מקומות${active ? ' שמתאימים לסינון' : ''}`;
   const dietOn = [...F.prefs].some((p) => DIETP.includes(p));
   const osmNote = !loadingW && dietOn ? (osmLoading ? '<div class="osmnote" style="grid-column:1/-1"><span class="wtspin" style="--s:22px"></span>מחפשים במפה מקומות שמתאימים להעדפות שלכם…</div>' : osmFail ? '<div class="osmnote" style="grid-column:1/-1"><span>לא הצלחנו לטעון כרגע מהמפה את המקומות שמתאימים להעדפות שלכם (למשל כשר). שאר ההמלצות מופיעות למטה.</span><button class="btn" type="button" id="osmRetry">לנסות לטעון שוב</button></div>' : '') : '';
+  const anchor = keepPlace();
   $('web').innerHTML = loadingW ? loaderBlock('אוספים המלצות מהרשת…') : osmNote + W.slice(0, webShow).map((w) => {
     const g = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((w.enTitle || w.name) + ' ' + dest.enName);
     const diet = wTags(w).filter((t) => DIET.includes(t)).map((t) => ' · ' + T[t]).join('');
     const tx = wText(w), y = why(w);
-    return `<article class="pl"><div class="ph${w.img ? ' img' : ''}"${w.img ? ` style="background-image:url('${esc(w.img)}')"` : ''}>${w.img ? '' : mini(w.cat)}</div><span class="k">${T[w.cat]}${diet}${w.curated ? ' · <i class="cur">נבדק על ידי WayTip</i>' : w.ai ? (w.verified ? ' · <i class="cur">הצעת AI · ✓ נמצא במפה</i>' : w.src ? ' · <i class="cur">נמצא ברשת · כדאי לוודא</i>' : ' · <i class="osm">הצעת AI · כדאי לוודא</i>') : w.osm ? ' · <i class="osm">OpenStreetMap</i>' : w.wp ? ' · <i class="osm">ויקיפדיה</i>' : ''}</span><h4>${esc(w.name)}</h4>${y.length ? `<div class="why"><b>מתאים לכם:</b> ${y.map(([t, src]) => `<span>✓ <em>${esc(t)}</em>${src ? ` <small>${src}</small>` : ''}</span>`).join('')}</div>` : ''}${tx ? `<p>${tx.length > 260 ? `${esc(tx.slice(0, 240))}<span class="txmore hidden">${esc(tx.slice(240))}</span><button class="dots" type="button" aria-label="הצגת כל הטקסט" title="הצגת כל הטקסט">…</button>` : esc(tx)}</p>` : ''}
+    return `<article class="pl" data-n="${esc(w.name)}"><div class="ph${w.img ? ' img' : ''}"${w.img ? ` style="background-image:url('${esc(w.img)}')"` : ''}>${w.img ? '' : mini(w.cat)}</div><span class="k">${T[w.cat]}${diet}${w.curated ? ' · <i class="cur">נבדק על ידי WayTip</i>' : w.ai ? (w.verified ? ' · <i class="cur">הצעת AI · ✓ נמצא במפה</i>' : w.src ? ' · <i class="cur">נמצא ברשת · כדאי לוודא</i>' : ' · <i class="osm">הצעת AI · כדאי לוודא</i>') : w.osm ? ' · <i class="osm">OpenStreetMap</i>' : w.wp ? ' · <i class="osm">ויקיפדיה</i>' : ''}</span><h4>${esc(w.name)}</h4>${y.length ? `<div class="why"><b>מתאים לכם:</b> ${y.map(([t, src]) => `<span>✓ <em>${esc(t)}</em>${src ? ` <small>${src}</small>` : ''}</span>`).join('')}</div>` : ''}${tx ? `<p>${tx.length > 260 ? `${esc(tx.slice(0, 240))}<span class="txmore hidden">${esc(tx.slice(240))}</span><button class="dots" type="button" aria-label="הצגת כל הטקסט" title="הצגת כל הטקסט">…</button>` : esc(tx)}</p>` : ''}
       <button class="revbtn" data-q="${esc(w.name + ', ' + dest.enName)}"><span aria-hidden="true">★</span> דירוג וביקורות</button>
       <div class="acts"><a href="${g}" target="_blank" rel="noopener">ביקורות בגוגל</a><a href="https://www.tripadvisor.com/Search?q=${encodeURIComponent(w.name + ' ' + dest.enName)}" target="_blank" rel="noopener">טריפאדווייזר</a>${/^https?:\/\//.test(w.url) ? `<a href="${esc(w.url)}" target="_blank" rel="noopener">${w.wp ? 'ויקיפדיה' : 'אתר'}</a>` : ''}
       <button data-w="${esc(w.name)}" data-c="${w.cat}">כתבו המלצה</button></div></article>`;
   }).join('') || (web.length || osmFail ? emptyWeb() : `<div class="empty" style="grid-column:1/-1"><b>אין מידע מפורט ליעד הזה</b>ראו בקישור למטה</div>`);
   if (!loadingW && W.length > webShow) $('web').insertAdjacentHTML('beforeend', `<div style="grid-column:1/-1;text-align:center"><button class="btn line" type="button" id="webMore">עוד ${Math.min(60, W.length - webShow)} המלצות (מתוך ${W.length})</button></div>`);
   if ($('webMore')) $('webMore').onclick = () => { webShow += 60; render(); };
+  anchor();
   $('web').querySelectorAll('.dots').forEach((b) => b.onclick = () => { b.previousElementSibling.classList.remove('hidden'); b.remove(); });
   if ($('osmRetry')) $('osmRetry').onclick = () => loadWeb();
   scheduleAI();
@@ -557,7 +567,7 @@ async function loadWeb() {
   web = [];
   const me = dest;
   $('wvLink').href = 'https://en.wikivoyage.org/wiki/' + encodeURIComponent(dest.enName.replace(/ /g, '_'));
-  loadingW = true; webShow = 60; render();
+  loadingW = true; webShow = 60; webT0 = Date.now(); render();
   // מה שמגיע מהר (ויקימסע, ויקיפדיה) מוצג מיד; המקומות מהמפה מצטרפים כשהם מגיעים
   osmLoading = true;
   const osmP = loadOSM(dest).finally(() => { osmLoading = false; });
@@ -640,7 +650,7 @@ const OSM_SETS = [
   ['kosher2', '["kosher"~"^(yes|only)$"]'], ['kname', '["name"~"kosher|chabad|habad|lubavitch|beit chabad|beth chabad|כשר|חב\\"ד|חבד|בית חב",i]'], ['kcuisine', '["cuisine"~"kosher|jewish",i]'],
   ['klimited', '["diet:kosher"~"limited|partial"]'], ['jcomm', '["community"~"jewish",i]'], ['jop', '["operator"~"chabad|habad|jewish",i]'],
 ];
-let osmFail = false, osmLoading = false, webShow = 60;
+let osmFail = false, osmLoading = false, webShow = 60, webT0 = 0;
 // שאילתה קטנה לכל סוג מקום (שאילתה אחת גדולה נתקעת בשרתי המפה), 3 במקביל, כל אחת מנסה כמה שרתים
 const MIRRORS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
 async function overpassSets(d, sets, per, deg = 0.3) {
@@ -772,14 +782,18 @@ function scheduleAI() {
   const m = months();
   const body = { lang: isEN ? 'en' : 'he', dest: dest.enName, country: dest.country, lat: dest.lat, lon: dest.lon, month: m ? [...m][0] : 0, trip: F.trip, cat: F.cat, prefs: [...F.prefs],
     places: list.map((w) => { const tg = wTags(w).filter((t) => KW[t] || (w.tags || []).includes(t)); return { n: w.name, c: w.cat, t: (tg.length ? '[' + tg.join(',') + '] ' : '') + wText(w).slice(0, 120) }; }) };
-  const key = JSON.stringify(body);
+  const reqBody = JSON.stringify(body);
+  const key = JSON.stringify([dest.key, body.lang, body.month, body.trip, body.cat, body.prefs]);
   if (key === aiKey) { drawAI(); return; }
+  // מחכים עד 6 שניות שהמקומות מהמפה ייטענו, ואז שואלים את ה-AI פעם אחת בלבד
+  const waited = Date.now() - webT0;
+  if (osmLoading && waited < 6000) { clearTimeout(aiT); aiT = setTimeout(scheduleAI, 6000 - waited); return; }
   clearTimeout(aiT);
   aiT = setTimeout(async () => {
     aiKey = key; aiLoading = true; aiData = null; drawAI();
     try {
       const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 60000);
-      const r = await fetch(SERVER_URL + '/ai/recs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: key, signal: ctl.signal });
+      const r = await fetch(SERVER_URL + '/ai/recs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: reqBody, signal: ctl.signal });
       clearTimeout(t);
       const d = await r.json();
       if (aiKey === key) aiData = d.off ? null : d;
