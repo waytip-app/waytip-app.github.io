@@ -84,7 +84,7 @@ const D = {
   // auth / account
   'כניסה ל-WayTip': 'Sign in to WayTip', 'כדי לשמור יעדים ולכתוב המלצות': 'To save destinations and write tips', 'המשך עם Google': 'Continue with Google',
   'או עם מייל': 'or with email', 'שם (יופיע ליד ההמלצות שלכם)': 'Name (shown next to your tips)', 'מייל': 'Email', 'סיסמה': 'Password',
-  'שכחתי סיסמה': 'Forgot password', 'המשך כאורח': 'Continue as guest', 'יצירת חשבון': 'Create account', 'סגירה': 'Close',
+  'שכחתי סיסמה': 'Forgot password', 'המשך כאורח': 'Continue as guest', 'המשך בתור אורח': 'Continue as guest', 'יצירת חשבון': 'Create account', 'סגירה': 'Close',
   'בהתחברות אתם מסכימים ל': 'By signing in you agree to the ', '. כאורח אפשר לשמור יעדים; כדי לכתוב המלצה צריך חשבון עם מייל מאומת.': '. As a guest you can save destinations; to write a tip you need an account with a verified email.',
   'כדי לשמור את היעד גם לפעם הבאה': 'To keep this destination for next time', 'כדי לדווח צריך חשבון': 'You need an account to report',
   'כדי לכתוב המלצה צריך חשבון, כדי שנדע שאתם אנשים אמיתיים': 'Writing a tip needs an account, so we know you\'re a real person', 'צרו חשבון. היעדים ששמרתם יישארו.': 'Create an account. Your saved destinations will stay.',

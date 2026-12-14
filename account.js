@@ -52,7 +52,7 @@ function el() {
     <div class="amsg" id="aMsg" role="status"></div>
     <button class="btn w" id="aGo">התחברות</button>
     <button class="lnk aforgot" id="aForgot">שכחתי סיסמה</button>
-    <button class="lnk aguest" id="aGuest">המשך כאורח</button>
+    <button class="lnk aguest" id="aGuest">המשך בתור אורח</button>
     <p class="aterms">בהתחברות אתם מסכימים ל<a href="terms.html" target="_blank">תנאי השימוש</a> ול<a href="privacy.html" target="_blank">מדיניות הפרטיות</a>. כאורח אפשר לשמור יעדים; כדי לכתוב המלצה צריך חשבון עם מייל מאומת.</p>
   </div>`;
   document.body.appendChild(d);
