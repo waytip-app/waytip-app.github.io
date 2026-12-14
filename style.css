@@ -869,3 +869,14 @@ html[data-theme=app] .authcard h3,html[data-theme=app] .authcard .asub{padding-i
 html[data-theme=app] .authcard{padding-top:22px}
 html[data-theme=app] .aguest{color:var(--ink2);font-size:15px;text-decoration:none;opacity:1}
 html[data-theme=app] .aguest:hover{color:var(--purple);text-decoration:underline}
+/* sign-in / sign-up: breathes on taller screens, still fits without scrolling on short ones */
+html[data-theme=app] .authcard{gap:clamp(4px,1.1vh,10px);padding:clamp(18px,3vh,28px) clamp(18px,2.5vw,26px) clamp(14px,2.4vh,22px)}
+html[data-theme=app] .authcard .alogo{width:clamp(40px,6vh,56px);height:clamp(40px,6vh,56px)}
+html[data-theme=app] .authcard h3{font-size:clamp(20px,2.8vh,24px)}
+html[data-theme=app] .authcard label{margin-top:clamp(0px,.6vh,6px)}
+html[data-theme=app] .authcard .btn.w{margin-top:clamp(2px,1vh,10px)}
+html[data-theme=app] .aor{margin:clamp(0px,.6vh,6px) 0}
+html[data-theme=app] .aterms{margin-top:clamp(2px,.8vh,8px)}
+@media(max-height:760px){html[data-theme=app] .authcard .alogo{display:block}}
+@media(max-height:720px){html[data-theme=app] .authcard .alogo{display:none}}
+@media(max-height:680px){html[data-theme=app] .authcard .asub{display:none}}
