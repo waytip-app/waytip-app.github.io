@@ -3,20 +3,22 @@
   const box = document.getElementById('globe'), cv = document.getElementById('gc');
   if (!box || !cv || !window.d3 || !window.topojson) { if (box) box.classList.add('noglobe'); return; }
   const D = [
-    { he: 'רומא', c: 'איטליה', en: 'Rome', cc: 'it', ll: [12.5, 41.9] },
-    { he: 'פריז', c: 'צרפת', en: 'Paris', cc: 'fr', ll: [2.35, 48.86] },
-    { he: 'ניו יורק', c: 'ארה״ב', en: 'New York', cc: 'us', ll: [-74, 40.7] },
-    { he: 'בנגקוק', c: 'תאילנד', en: 'Bangkok', cc: 'th', ll: [100.5, 13.75] },
-    { he: 'לונדון', c: 'בריטניה', en: 'London', cc: 'gb', ll: [-0.12, 51.5] },
-    { he: 'ברצלונה', c: 'ספרד', en: 'Barcelona', cc: 'es', ll: [2.17, 41.39] },
-    { he: 'אתונה', c: 'יוון', en: 'Athens', cc: 'gr', ll: [23.73, 37.98] },
-    { he: 'טוקיו', c: 'יפן', en: 'Tokyo', cc: 'jp', ll: [139.7, 35.68] },
-    { he: 'בודפשט', c: 'הונגריה', en: 'Budapest', cc: 'hu', ll: [19.04, 47.5] },
-    { he: 'דובאי', c: 'איחוד האמירויות', en: 'Dubai', cc: 'ae', ll: [55.27, 25.2] },
-    { he: 'ריו דה ז׳ניירו', c: 'ברזיל', en: 'Rio de Janeiro', cc: 'br', ll: [-43.2, -22.9] },
-    { he: 'קייפטאון', c: 'דרום אפריקה', en: 'Cape Town', cc: 'za', ll: [18.42, -33.92] },
+    { he: 'רומא', c: 'איטליה', ce: 'Italy', en: 'Rome', cc: 'it', ll: [12.5, 41.9] },
+    { he: 'פריז', c: 'צרפת', ce: 'France', en: 'Paris', cc: 'fr', ll: [2.35, 48.86] },
+    { he: 'ניו יורק', c: 'ארה״ב', ce: 'USA', en: 'New York', cc: 'us', ll: [-74, 40.7] },
+    { he: 'בנגקוק', c: 'תאילנד', ce: 'Thailand', en: 'Bangkok', cc: 'th', ll: [100.5, 13.75] },
+    { he: 'לונדון', c: 'בריטניה', ce: 'UK', en: 'London', cc: 'gb', ll: [-0.12, 51.5] },
+    { he: 'ברצלונה', c: 'ספרד', ce: 'Spain', en: 'Barcelona', cc: 'es', ll: [2.17, 41.39] },
+    { he: 'אתונה', c: 'יוון', ce: 'Greece', en: 'Athens', cc: 'gr', ll: [23.73, 37.98] },
+    { he: 'טוקיו', c: 'יפן', ce: 'Japan', en: 'Tokyo', cc: 'jp', ll: [139.7, 35.68] },
+    { he: 'בודפשט', c: 'הונגריה', ce: 'Hungary', en: 'Budapest', cc: 'hu', ll: [19.04, 47.5] },
+    { he: 'דובאי', c: 'איחוד האמירויות', ce: 'UAE', en: 'Dubai', cc: 'ae', ll: [55.27, 25.2] },
+    { he: 'ריו דה ז׳ניירו', c: 'ברזיל', ce: 'Brazil', en: 'Rio de Janeiro', cc: 'br', ll: [-43.2, -22.9] },
+    { he: 'קייפטאון', c: 'דרום אפריקה', ce: 'South Africa', en: 'Cape Town', cc: 'za', ll: [18.42, -33.92] },
   ];
   const TLV = [34.78, 32.08];
+  const EN = () => document.documentElement.lang === 'en';
+  const nm = (d) => (EN() ? d.en : d.he);
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const css = getComputedStyle(document.documentElement), V = (n) => css.getPropertyValue('--' + n).trim();
   const esc = (s) => String(s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
@@ -50,15 +52,15 @@
       cx.setLineDash([3, 5]); cx.strokeStyle = 'rgba(106,75,176,.55)'; cx.lineWidth = 1.2; cx.stroke(); cx.setLineDash([]);
       if (!RM) { const ll = a.ip((t * 0.18 + a.off) % 1); if (vis(ll)) { const p = proj(ll); cx.beginPath(); cx.arc(p[0], p[1], 2.6, 0, 7); cx.fillStyle = '#6a4bb0'; cx.fill(); } }
     }
-    cx.font = '13px "Varela Round", Arial'; cx.textAlign = 'center';
+    cx.font = '13px "Varela Round", Arial'; cx.textAlign = 'center'; cx.direction = EN() ? 'ltr' : 'rtl';
     const placed = [];
-    for (const d of [sel, { he: 'תל אביב', ll: TLV, home: 1 }, ...D].filter((x, i, arr) => x && arr.indexOf(x) === i)) {
+    for (const d of [sel, { he: 'תל אביב', en: 'Tel Aviv', ll: TLV, home: 1 }, ...D].filter((x, i, arr) => x && arr.indexOf(x) === i)) {
       if (!vis(d.ll)) continue;
       const p = proj(d.ll), on = sel === d;
       cx.beginPath(); cx.arc(p[0], p[1], on ? 9 : 6, 0, 7); cx.fillStyle = d.home ? 'rgba(106,75,176,.3)' : 'rgba(232,96,125,.3)'; cx.fill();
       cx.beginPath(); cx.arc(p[0], p[1], on ? 5 : 3.4, 0, 7); cx.fillStyle = d.home ? '#6a4bb0' : '#e8607d'; cx.fill();
-      const w = cx.measureText(d.he).width + 6, bx = [p[0] - w / 2, p[1] - 26, w, 16];
-      if (on || !placed.some((q) => bx[0] < q[0] + q[2] && q[0] < bx[0] + bx[2] && bx[1] < q[1] + q[3] && q[1] < bx[1] + bx[3])) { placed.push(bx); cx.fillStyle = '#2e1d45'; cx.fillText(d.he, p[0], p[1] - 12); }
+      const w = cx.measureText(nm(d)).width + 6, bx = [p[0] - w / 2, p[1] - 26, w, 16];
+      if (on || !placed.some((q) => bx[0] < q[0] + q[2] && q[0] < bx[0] + bx[2] && bx[1] < q[1] + q[3] && q[1] < bx[1] + bx[3])) { placed.push(bx); cx.fillStyle = '#2e1d45'; cx.fillText(nm(d), p[0], p[1] - 12); }
     }
     if (sel) {
       if (vis(sel.ll)) { const p = proj(sel.ll); pop.style.left = Math.max(110, Math.min(size - 110, p[0])) + 'px'; pop.style.top = p[1] + 'px'; pop.style.opacity = ''; pop.classList.toggle('below', p[1] < pop.offsetHeight + 40); }
@@ -68,9 +70,10 @@
   requestAnimationFrame(draw);
   function pick(x, y) { let best = null, bd = 22; for (const d of D) { if (!vis(d.ll)) continue; const p = proj(d.ll), dd = Math.hypot(p[0] - x, p[1] - y); if (dd < bd) { bd = dd; best = d; } } return best; }
   function rotateTo(ll) { const from = [...rot], to = [-ll[0], -ll[1] * 0.8], s = performance.now(); (function f(n) { const k = Math.min(1, (n - s) / 700), e = 1 - Math.pow(1 - k, 3); rot = [from[0] + (to[0] - from[0]) * e, from[1] + (to[1] - from[1]) * e]; if (k < 1) requestAnimationFrame(f); })(s); }
+  addEventListener('langchange', () => { if (sel) select(sel); });
   function select(d) {
     sel = d; rotateTo(d.ll);
-    pop.innerHTML = `<b>${esc(d.he)}</b><small>${esc(d.c)}</small><button class="btn" type="button">לתכנן את ${esc(d.he)}</button>`;
+    pop.innerHTML = `<b>${esc(nm(d))}</b><small>${esc(EN() ? d.ce : d.c)}</small><button class="btn" type="button">${EN() ? 'Plan ' : 'לתכנן את '}${esc(nm(d))}</button>`;
     pop.classList.remove('hide');
     pop.querySelector('button').onclick = () => { if (window.wtChoose) window.wtChoose(d.en, d.cc); document.getElementById('wz').scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'center' }); };
   }

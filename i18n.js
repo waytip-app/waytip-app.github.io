@@ -120,6 +120,13 @@ const D = {
   'א-': 'A-', 'א+': 'A+', 'מעבר לעברית': 'Switch to Hebrew', 'כניסה עם טביעת אצבע / Face ID': 'Sign in with fingerprint / Face ID',
   'הפעלת כניסה עם טביעת אצבע / Face ID': 'Enable fingerprint / Face ID sign-in', 'כניסה עם טביעת אצבע הופעלה ✓': 'Fingerprint sign-in enabled ✓',
   'התחברתם עם טביעת אצבע': 'Signed in with fingerprint', 'איים ואזורים': 'Islands & regions', 'בית כנסת': 'Synagogue', 'בית חב"ד': 'Chabad house', 'סרטון מצורף': 'Attached video', 'דירוג וביקורות בגוגל מפות': 'Rating and reviews on Google Maps',
+  'היעדים השמורים שלך': 'Your saved destinations', 'מה כדאי לדעת? מה היה שווה ומה לא? (לפחות 30 תווים)': 'What should people know? What was worth it and what was not? (at least 30 characters)', 'עוד לא שמרתם יעדים. לחצו על שמירה בדף של יעד': "You haven't saved any destinations yet. Tap Save on a destination page",
+  'סובבו את כדור הארץ או חפשו יעד, ונראה לכם טיפים ממטיילים שהיו שם בדיוק בעונה שלכם': 'Spin the globe or search for a destination, and we will show you tips from travelers who were there in your exact season',
+  'גררו כדי לסובב': 'Drag to spin', 'לחצו על נקודה': 'tap a point', 'גררו כדי לסובב · לחצו על נקודה': 'Drag to spin · tap a point', 'כדור הארץ עם יעדים לבחירה': 'Globe with destinations to choose from',
+  'מסעדות שקטות, תצפיות ומלונות רומנטיים': 'Quiet restaurants, viewpoints and romantic hotels', 'רגעים מיוחדים ושדרוגים ששווה לבקש': 'Special moments and upgrades worth asking for',
+  'מסלולים, הוסטלים ומה שבאמת שווה את הכסף': 'Trails, hostels and what is really worth the money', 'זול, חכם ובלי לוותר על החוויה': 'Cheap, smart and without missing out',
+  'בטיחות, מפגשים ומקומות נוחים לבד': 'Safety, meetups and places that are easy alone', 'שופינג, ספא ובתי קפה יפים': 'Shopping, spas and beautiful cafés',
+  'אוכל, לילה וחוויות קבוצתיות': 'Food, nightlife and group experiences', 'מסיבות, ברים ופעילויות לקבוצה': 'Parties, bars and group activities',
 };
 const P = [
   [/^(\d+) מהעונה שלכם$/, '$1 from your season'],
@@ -139,6 +146,10 @@ const P = [
   [/^לא מצאנו מקומות שמתאימים בדיוק לסינון, אז הנה כל (\d+) המקומות המומלצים\. בדקו מול המקום אם הוא מתאים לכם\.$/, 'No places matched your filters exactly, so here are all $1 recommended places. Check with each place whether it suits you.'],
   [/^צילום של (.+)$/, 'Photo of $1'],
   [/^נבחר: (.+)$/, 'Selected: $1'],
+  [/^(.+) נשמר ביעדים שלך$/, '$1 was added to your saved destinations'],
+  [/^היעדים השמורים שלי \((\d+)\)$/, 'My saved destinations ($1)'],
+  [/^עוד (\d+) המלצות \(מתוך (\d+)\)$/, '$1 more tips (of $2)'],
+  [/^לתכנן את (.+)$/, 'Plan $1'],
   [/^(\d+) נבחרו$/, '$1 selected'],
 ];
 const MRE = new RegExp('(\\d{1,2}) ב(' + MON_HE.join('|') + ')', 'g');

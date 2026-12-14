@@ -1,18 +1,18 @@
-import { isEN, startI18n, langButton } from './i18n.js?v=2611200322';
+import { isEN, startI18n, langButton } from './i18n.js?v=2612141620';
 import { searchExtra, extraById, searchPop } from './places.js?v=2611200322';
 import './a11y.js?v=2611200322';
 import {
   auth, db, logout, onAuthStateChanged, collection, query, where, getDocs,
   addDoc, serverTimestamp, esc, MONTHS, doc, getDoc, deleteDoc, removeUser, resendVerification,
 } from './firebase.js?v=2611200322';
-import { openAuth } from './account.js?v=2611200322';
+import { openAuth } from './account.js?v=2612141620';
 import { onSaved, isSaved, toggleSaved, syncSaved, savedList, clearLocalSaved } from './saved.js?v=2611200322';
 import { SERVER_URL, SITE_NAME } from './config.js?v=2611200322';
-import { loaderBlock, showLoader, hideLoader } from './loader.js?v=2611200322';
+import { loaderBlock, showLoader, hideLoader } from './loader.js?v=2612141620';
 import { parseVideo, videoButton } from './video.js?v=2611200322';
 import './reviews-web.js?v=2611200322';
 import { TRIPS, CATS, PREFS, PREF_GROUPS, T, KW, catFor } from './vocab.js?v=2611200322';
-import { mini, TRIP_ICON } from './covers.js?v=2611200322';
+import { mini, TRIP_ICON } from './covers.js?v=2612141620';
 import { startRegistration, startAuthentication } from 'https://cdn.jsdelivr.net/npm/@simplewebauthn/browser@10.0.0/+esm';
 const HEART = (on) => `<svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>`;
 
