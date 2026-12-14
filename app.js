@@ -1,4 +1,4 @@
-import { isEN, startI18n, langButton } from './i18n.js?v=2612141620';
+import { isEN, startI18n, langButton } from './i18n.js?v=2612141630';
 import { searchExtra, extraById, searchPop } from './places.js?v=2611200322';
 import './a11y.js?v=2611200322';
 import {
@@ -429,7 +429,9 @@ function why(w) {
   }
   return out;
 }
-const passW = (w) => (!F.cat || w.cat === F.cat) && [...F.prefs].every((p) => wTags(w).includes(p));
+const DIETP = ['kosher', 'vegan', 'vegetarian', 'glutenfree', 'halal', 'shabbat'];
+const EATS = ['food', 'cafe', 'streetfood', 'jewish', 'shop'];
+const passW = (w) => (!F.cat || w.cat === F.cat) && [...F.prefs].every((p) => wTags(w).includes(p) || (DIETP.includes(p) && !EATS.includes(w.cat)));
 const wText = (w) => w.osm ? w.text : ((!isEN && w.he) ? w.he : (w.text || ''));
 
 function rv(r, inS) {
@@ -465,14 +467,16 @@ function render() {
     const k = F.prefs.has('kosher') || F.prefs.has('shabbat');
     if (osmLoading) return `<div class="empty" style="grid-column:1/-1"><b>מחפשים עוד מקומות במפה…</b>זה יכול לקחת כמה שניות</div>`;
     return `<div class="empty" style="grid-column:1/-1"><b>${osmFail ? 'לא הצלחנו לטעון כרגע את המקומות מהמפה' : 'אין ברשימה הזו מקומות שמתאימים לסינון'}</b>`
-      + `${osmFail ? '<button class="navlink" id="osmRetry">נסו שוב</button> ' : 'ההמלצות של ה-AI למעלה מתאימות לסינון שבחרתם. '}`
+      + `${osmFail ? '<button class="btn" type="button" id="osmRetry">לנסות לטעון שוב</button> ' : 'ההמלצות של ה-AI למעלה מתאימות לסינון שבחרתם. '}`
       + '</div>';
   };
   const inLang = (w) => !w.wp || w.wp === (isEN ? 'en' : 'he');
   let W = web.filter((w) => inLang(w) && passW(w));
   if ([...F.prefs].some((p) => DIET.includes(p))) W.sort((a, b) => (b.osm ? 1 : 0) - (a.osm ? 1 : 0));
   $('webSub').textContent = !web.length ? '' : `${W.length} מקומות${active ? ' שמתאימים לסינון' : ''}`;
-  $('web').innerHTML = loadingW ? loaderBlock('אוספים המלצות מהרשת…') : W.slice(0, webShow).map((w) => {
+  const dietOn = [...F.prefs].some((p) => DIETP.includes(p));
+  const osmNote = !loadingW && dietOn ? (osmLoading ? '<div class="osmnote" style="grid-column:1/-1"><span class="wtspin" style="--s:22px"></span>מחפשים במפה מקומות שמתאימים להעדפות שלכם…</div>' : osmFail ? '<div class="osmnote" style="grid-column:1/-1"><span>לא הצלחנו לטעון כרגע מהמפה את המקומות שמתאימים להעדפות שלכם (למשל כשר). שאר ההמלצות מופיעות למטה.</span><button class="btn" type="button" id="osmRetry">לנסות לטעון שוב</button></div>' : '') : '';
+  $('web').innerHTML = loadingW ? loaderBlock('אוספים המלצות מהרשת…') : osmNote + W.slice(0, webShow).map((w) => {
     const g = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((w.enTitle || w.name) + ' ' + dest.enName);
     const diet = wTags(w).filter((t) => DIET.includes(t)).map((t) => ' · ' + T[t]).join('');
     const tx = wText(w), y = why(w);
@@ -631,9 +635,9 @@ async function loadOSM(d) {
   } catch (e) {}
   // 2) ישירות מהטלפון של המשתמש
   // כמה שרתים של OpenStreetMap: אם אחד עמוס או איטי, מנסים את הבא
-  for (const base of ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter']) {
+  for (const base of ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter']) {
     try {
-      const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 12000);
+      const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 20000);
       const r = await fetch(base, { method: 'POST', body: 'data=' + encodeURIComponent(q), signal: ctl.signal });
       clearTimeout(t);
       if (!r.ok) continue;
