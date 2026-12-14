@@ -490,7 +490,7 @@ function render() {
   };
   const inLang = (w) => !w.wp || w.wp === (isEN ? 'en' : 'he');
   const seenN = new Set(), keyN = (w) => String(w.enTitle || w.name || '').toLowerCase().replace(/[^a-z0-9\u0590-\u05ff]+/g, '');
-  const aiItems = (aiData?.picks || []).map((p) => ({ ai: true, verified: p.verified, cat: /chabad|habad|synagogue|חב"ד|בית כנסת/i.test(p.name + ' ' + p.why) ? 'jewish' : /bakery|מאפי/i.test(p.name + ' ' + p.why) ? 'streetfood' : /grocery|market|supermarket|shop|מכולת|סופר|חנות/i.test(p.name + ' ' + p.why) ? 'shop' : /beach|חוף/i.test(p.name) ? 'beach' : /temple|museum|מקדש|מוזיאון/i.test(p.name) ? 'see' : 'food', name: p.name, text: p.why + (p.address ? ' · ' + p.address : ''), lat: p.lat, lon: p.lon, src: p.src || '', url: p.src || '' }));
+  const aiItems = (aiData?.picks || []).map((p) => ({ ai: true, verified: p.verified, cat: CATS.some(([k]) => k === p.cat) ? p.cat : /chabad|habad|synagogue|חב"ד|בית כנסת/i.test(p.name + ' ' + p.why) ? 'jewish' : /bakery|מאפי/i.test(p.name + ' ' + p.why) ? 'streetfood' : /grocery|market|supermarket|shop|מכולת|סופר|חנות/i.test(p.name + ' ' + p.why) ? 'shop' : /beach|חוף/i.test(p.name) ? 'beach' : /temple|museum|מקדש|מוזיאון/i.test(p.name) ? 'see' : 'food', name: p.name, text: p.why + (p.address ? ' · ' + p.address : ''), lat: p.lat, lon: p.lon, src: p.src || '', url: p.src || '' }));
   let W = [...web, ...aiItems].filter((w) => inLang(w) && passW(w)).filter((w) => { const k = keyN(w); if (!k || seenN.has(k)) return !k; seenN.add(k); return true; });
   if (F.prefs.size || F.trip) W = byFit(W);
   $('webSub').textContent = !web.length ? '' : `${W.length} מקומות${active ? ' שמתאימים לסינון' : ''}`;
@@ -673,10 +673,10 @@ async function overpassSets(d, sets, per, deg = 0.3) {
   return results;
 }
 // עוד הרבה אפשרויות בכל יעד: מסעדות, בתי קפה, אטרקציות, מוזיאונים, תצפיות וחופים מהמפה
-const GEN_SETS = ['["amenity"="restaurant"]["name"]', '["amenity"="cafe"]["name"]', '["tourism"~"^(attraction|museum|viewpoint|gallery|theme_park|zoo|aquarium)$"]["name"]', '["natural"="beach"]["name"]', '["amenity"~"^(bar|pub|nightclub)$"]["name"]', '["shop"~"^(mall|department_store)$"]["name"]'];
+const GEN_SETS = ['["amenity"="restaurant"]["name"]', '["amenity"="cafe"]["name"]', '["leisure"~"^(beach_resort|water_park)$"]["name"]', '["amenity"~"^(spa|massage)$"]["name"]', '["shop"="massage"]["name"]', '["tourism"~"^(attraction|museum|viewpoint|gallery|theme_park|zoo|aquarium)$"]["name"]', '["natural"="beach"]["name"]', '["amenity"~"^(bar|pub|nightclub)$"]["name"]', '["shop"~"^(mall|department_store)$"]["name"]'];
 async function loadOSMGeneral(d) {
   if (d.lat == null) return [];
-  const res = await overpassSets(d, GEN_SETS, 70, 0.2);
+  const res = await overpassSets(d, GEN_SETS, 150, 0.25);
   const seen = new Set();
   return res.filter(Boolean).flat().filter((e) => e.tags && e.tags.name && !seen.has(e.id) && seen.add(e.id)).map(osmItem);
 }
@@ -713,7 +713,7 @@ function osmItem(e) {
   if (g.wheelchair === 'yes') tags.push('access');
   const am = g.amenity || '', sh = g.shop || '';
   const tu = g.tourism || '';
-  const cat = am === 'place_of_worship' || (chabad && !/restaurant|cafe|fast_food/.test(am)) ? 'jewish' : /museum|gallery/.test(tu) ? 'museum' : /theme_park|zoo|aquarium/.test(tu) ? 'kidsfun' : tu ? 'see' : g.natural === 'beach' ? 'beach' : /bar|pub|nightclub/.test(am) ? 'night' : /cafe|ice_cream/.test(am) ? 'cafe' : sh ? 'shop' : 'food';
+  const cat = am === 'place_of_worship' || (chabad && !/restaurant|cafe|fast_food/.test(am)) ? 'jewish' : /museum|gallery/.test(tu) ? 'museum' : /theme_park|zoo|aquarium/.test(tu) ? 'kidsfun' : tu ? 'see' : g.natural === 'beach' || g.leisure === 'beach_resort' ? 'beach' : g.leisure === 'water_park' ? 'kidsfun' : /spa|massage/.test(am + ' ' + sh) ? 'spa' : /bar|pub|nightclub/.test(am) ? 'night' : /cafe|ice_cream/.test(am) ? 'cafe' : sh ? 'shop' : 'food';
   const it = { osm: true, g, cat, tags, url: g.website || g['contact:website'] || '' };
   Object.defineProperty(it, 'name', { get: () => (isEN ? g['name:en'] : (g['name:he'] || g['name:en'])) || g.name });
   Object.defineProperty(it, 'text', { get: () => osmText(g, tags) });
@@ -724,9 +724,9 @@ function osmText(g, tags) {
   const chabad = /chabad|habad|lubavitch|חב"ד/i.test((g.name || '') + (g.operator || ''));
   const K = E ? { restaurant: 'Restaurant', fast_food: 'Fast food', cafe: 'Café', ice_cream: 'Ice cream', bar: 'Bar', place_of_worship: chabad ? 'Chabad house' : 'Synagogue', supermarket: 'Supermarket', bakery: 'Bakery', butcher: 'Butcher', shop: 'Shop', other: 'Place' }
     : { restaurant: 'מסעדה', fast_food: 'מזון מהיר', cafe: 'בית קפה', ice_cream: 'גלידריה', bar: 'בר', place_of_worship: chabad ? 'בית חב"ד' : 'בית כנסת', supermarket: 'סופרמרקט', bakery: 'מאפייה', butcher: 'קצביה', shop: 'חנות', other: 'מקום' };
-  const TK = E ? { attraction: 'Attraction', museum: 'Museum', viewpoint: 'Viewpoint', gallery: 'Gallery', theme_park: 'Theme park', zoo: 'Zoo', aquarium: 'Aquarium', beach: 'Beach', pub: 'Pub', nightclub: 'Nightclub', mall: 'Mall', department_store: 'Department store' }
-    : { attraction: 'אטרקציה', museum: 'מוזיאון', viewpoint: 'נקודת תצפית', gallery: 'גלריה', theme_park: 'פארק שעשועים', zoo: 'גן חיות', aquarium: 'אקווריום', beach: 'חוף', pub: 'פאב', nightclub: 'מועדון', mall: 'קניון', department_store: 'כלבו' };
-  const kind = K[am] || TK[g.tourism] || TK[am] || TK[sh] || (g.natural === 'beach' ? TK.beach : '') || K[sh] || (sh ? K.shop : K.other);
+  const TK = E ? { attraction: 'Attraction', museum: 'Museum', viewpoint: 'Viewpoint', gallery: 'Gallery', theme_park: 'Theme park', zoo: 'Zoo', aquarium: 'Aquarium', beach: 'Beach', pub: 'Pub', nightclub: 'Nightclub', mall: 'Mall', department_store: 'Department store', spa: 'Spa', massage: 'Massage', beach_resort: 'Beach club', water_park: 'Water park' }
+    : { attraction: 'אטרקציה', museum: 'מוזיאון', viewpoint: 'נקודת תצפית', gallery: 'גלריה', theme_park: 'פארק שעשועים', zoo: 'גן חיות', aquarium: 'אקווריום', beach: 'חוף', pub: 'פאב', nightclub: 'מועדון', mall: 'קניון', department_store: 'כלבו', spa: 'ספא', massage: 'עיסוי', beach_resort: 'ביץ׳ קלאב', water_park: 'פארק מים' };
+  const kind = K[am] || TK[g.tourism] || TK[am] || TK[sh] || TK[g.leisure] || (g.natural === 'beach' ? TK.beach : '') || K[sh] || (sh ? K.shop : K.other);
   const addr = [g['addr:street'] && (g['addr:street'] + (g['addr:housenumber'] ? ' ' + g['addr:housenumber'] : '')), g['addr:city']].filter(Boolean).join(', ');
   const kos = tags.includes('kosher') ? (E ? ' · kosher' + (/only/.test(g['diet:kosher']) ? ' (fully)' : '') : ' כשר' + (/only/.test(g['diet:kosher']) ? ' (מלא)' : '')) : '';
   return [kind + kos, g.cuisine && ((E ? 'Cuisine: ' : 'מטבח: ') + g.cuisine.replace(/;/g, ', ')), addr && ((E ? 'Address: ' : 'כתובת: ') + addr),
