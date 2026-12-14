@@ -679,3 +679,130 @@ html[data-theme=app] .wz-steps span{cursor:pointer;transition:color .2s}
 html[data-theme=app] .wz-steps span:hover{color:var(--brown2)}
 html[data-theme=app] .wz-steps span:focus-visible{outline:2px solid var(--sand);outline-offset:2px;border-radius:6px}
 html[data-theme=app] .aiv.unv{background:var(--sand2);color:var(--brown2)}
+
+/* ================= F · UNSLOP (2026-12) =================
+   Direction: calm, exact, a little warm. World: maps, airplane-window light, sea teal.
+   Moment: the destination photo. Everything around it stays quiet.
+   Signature: a thin dashed route line joining the search steps.
+   unslop by Damir Sokolovsky (@heydamir), CC BY 4.0
+   This layer wins over the ones above; later cleanup can fold them into it. */
+html[data-theme=app]{
+  --bg:#f7f5f1;--card:#ffffff;--soft:#efece6;--line:#e6e1d8;
+  --ink:#24221f;--ink2:#55504a;--muted:#7a746c;
+  --jade:#0b6b77;--jade-h:#095a64;--jade2:#e6f2f2;
+  --brown:var(--jade);--brown2:var(--jade-h);--sand:#0b6b77;--sand2:#e6f2f2;
+  --sh:0 1px 2px rgba(36,34,31,.05),0 8px 24px rgba(36,34,31,.06);--r:16px;
+  --ease:cubic-bezier(.2,.7,.2,1)}
+html[data-theme=app] body *{font-family:Rubik,Arial,sans-serif!important;letter-spacing:0}
+html[data-theme=app] body{font-size:16px;line-height:1.6;font-weight:400}
+
+/* type: hierarchy from size, not weight */
+html[data-theme=app] :is(.cover h1,.sh h2,.write h2,.wz-body h3,.rv h4,.pl h4,.pc .t b,.strip b,.stat b,.ahead h1,.empty b,.sheet b,.aibox h3,.legal h1,.legal h2,.authcard h3,.sv b,.vid b){font-weight:500;letter-spacing:0;line-height:1.2}
+html[data-theme=app] .cover h1{font-size:clamp(44px,7vw,84px);line-height:1.15}
+html[data-theme=app] :is(.btn,.go,.pdone,.chip.on,.fbtn.has,.wz-steps span.on,.gbtn,.atabs button,.a11y-grid button[aria-pressed=true]){font-weight:500}
+html[data-theme=app] .brand{font-weight:400}
+html[data-theme=app] .brand b{font-weight:600}
+
+/* quiet chrome */
+html[data-theme=app] .topbar{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:1px solid var(--line)}
+html[data-theme=app] :is(.topbar .navlink,.topbar .savebtn){display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 14px;font-weight:500;font-size:14px}
+html[data-theme=app] :is(.topbar .navlink,.topbar .savebtn):hover{background:var(--card)}
+html[data-theme=app] .topbar .savebtn.on{color:var(--jade);border-color:var(--jade)}
+html[data-theme=app] .langbtn{background:transparent;color:var(--ink2);border-radius:10px}
+
+/* the cover photo is the moment */
+html[data-theme=app] .cover{margin:8px;border-radius:20px;box-shadow:none;background:#c9d3d2}
+html[data-theme=app] #destPage .cover,html[data-theme=app] .cover .art .artwait{background:#c9d3d2}
+html[data-theme=app] .cover h1,html[data-theme=app] .cover .sub,html[data-theme=app] .cover .place-line{text-shadow:0 1px 2px rgba(0,0,0,.25),0 2px 16px rgba(0,0,0,.25)}
+html[data-theme=app] .cue{background:rgba(20,24,26,.35);backdrop-filter:none;-webkit-backdrop-filter:none;border:1px solid rgba(255,255,255,.35);border-radius:10px;animation:none}
+html[data-theme=app] :is(.strip div,.strip div+div,.stat){background:rgba(20,24,26,.38);backdrop-filter:none;-webkit-backdrop-filter:none;border:1px solid rgba(255,255,255,.18);border-radius:12px}
+
+/* search card: solid paper, no glass */
+html[data-theme=app] .wz{background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none;border:0;border-radius:20px;box-shadow:0 2px 4px rgba(0,0,0,.06),0 16px 40px rgba(0,0,0,.18)}
+html[data-theme=app] .wz-body{padding:24px 24px 8px}
+html[data-theme=app] .wz-body h3{font-size:clamp(22px,2.6vw,28px);margin:0 0 16px}
+html[data-theme=app] .wz-nav{padding:16px 24px 20px}
+
+/* signature: route line through the steps */
+html[data-theme=app] .wz-steps{position:relative;border-bottom:1px solid var(--line);padding:16px 8px 12px}
+html[data-theme=app] .wz-steps::before{content:"";position:absolute;top:23px;inset-inline:12.5%;border-top:1.5px dashed #b9c9c9}
+html[data-theme=app] .wz-steps span{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 4px;border:0;margin:0;font-size:13px;font-weight:400;color:var(--muted)}
+html[data-theme=app] .wz-steps span::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--card);border:1.5px solid #b9c9c9;box-sizing:border-box;transition:background-color .2s var(--ease),border-color .2s var(--ease)}
+html[data-theme=app] .wz-steps span.done{color:var(--ink2)}
+html[data-theme=app] .wz-steps span.done::before{content:"";background:var(--jade);border-color:var(--jade)}
+html[data-theme=app] .wz-steps span.on{color:var(--ink);font-weight:500}
+html[data-theme=app] .wz-steps span.on::before{background:var(--card);border:3px solid var(--jade)}
+html[data-theme=app] .wz-steps span:hover{color:var(--ink)}
+
+/* controls: one radius family, one accent */
+html[data-theme=app] :is(.wz-field input,.form input,.form select,.form textarea,.fpanel .dates input,.dates input,.authcard input){border-radius:12px;border:1px solid var(--line);background:var(--card);box-shadow:none}
+html[data-theme=app] :is(.wz-field input,.form input,.form select,.form textarea,.dates input,.authcard input):focus{outline:none;border-color:var(--jade);box-shadow:0 0 0 3px rgba(11,107,119,.16)}
+html[data-theme=app] :is(.btn,.go,.pdone){background:var(--jade);color:#fff;border:0;border-radius:12px;box-shadow:none;transition:background-color .15s var(--ease),transform .1s var(--ease)}
+html[data-theme=app] :is(.btn,.go,.pdone):hover{background:var(--jade-h);transform:none}
+html[data-theme=app] :is(.btn,.go,.pdone):active{transform:scale(.98)}
+html[data-theme=app] .btn.line{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+html[data-theme=app] .btn.line:hover{background:var(--soft)}
+html[data-theme=app] .btn.ok{background:var(--jade)}
+html[data-theme=app] :is(.chip,.fbtn){border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink2);box-shadow:none;transform:none;transition:background-color .15s var(--ease),border-color .15s var(--ease),color .15s var(--ease)}
+html[data-theme=app] :is(.chip,.fbtn):hover{border-color:#bfb8ad}
+html[data-theme=app] .chip.on,html[data-theme=app] .fbtn.has{background:var(--jade2);border-color:var(--jade);color:var(--jade-h);box-shadow:none;transform:none}
+html[data-theme=app] .chip.on::before{content:"✓";margin-inline-end:6px;font-weight:500}
+html[data-theme=app] .wz-picked{border-radius:12px;background:var(--jade2);color:var(--jade-h)}
+html[data-theme=app] #sug{border-radius:12px;box-shadow:var(--sh);border:1px solid var(--line)}
+html[data-theme=app] :is(.tag,.revbtn,.why span,.aiv,.aiv.unv){border-radius:8px;background:var(--soft);color:var(--ink2);border:0}
+html[data-theme=app] .revbtn span{color:var(--ink2)}
+html[data-theme=app] :is(.clear,.pl .k,.pl .acts :is(a,button),.aforgot,.ainav,.a11y-st){color:var(--jade)}
+html[data-theme=app] .ainav{background:none;padding:0}
+html[data-theme=app] .stars{color:var(--ink2)}
+html[data-theme=app] :focus-visible{outline:2px solid var(--jade);outline-offset:2px}
+
+/* cards: one surface, hairline, small shadow */
+html[data-theme=app] :is(.rv,.pl,.q,.aibox,.fpanel,.sv,.vid,.empty){background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:none}
+html[data-theme=app] .empty{border-style:dashed}
+html[data-theme=app] .vid .play{background:var(--jade)}
+html[data-theme=app] :is(.sv,.vid):hover{border-color:#bfb8ad}
+html[data-theme=app] .write{background:var(--soft);border-radius:20px}
+html[data-theme=app] .av{background:var(--jade2);color:var(--jade-h)}
+html[data-theme=app] .aipicks li{border-radius:12px;box-shadow:none;border:1px solid var(--line)}
+
+/* photos stay true; no sepia wash */
+html[data-theme=app] :is(.ins-ph,.pl .ph){filter:none;box-shadow:none;border-radius:16px}
+html[data-theme=app] .pl .ph{border-radius:0}
+html[data-theme=app] .ins:hover .ins-ph svg{transform:none}
+html[data-theme=app] .pc{border-radius:16px;box-shadow:none;background:#c9d3d2}
+html[data-theme=app] .pc::after{background:linear-gradient(180deg,rgba(0,0,0,0) 50%,rgba(0,0,0,.55) 100%)}
+html[data-theme=app] .pc .t{background:none;backdrop-filter:none;-webkit-backdrop-filter:none;border:0;padding:0;bottom:16px;inset-inline:16px}
+html[data-theme=app] .pc .t b{font-size:22px}
+html[data-theme=app] .pheart{background:rgba(255,255,255,.92);color:var(--ink);box-shadow:none;width:36px;height:36px}
+html[data-theme=app] .pheart.on{color:#b3433a}
+.ic{display:block;flex:none}
+html[data-theme=app] .savebtn .ic{display:inline-block;vertical-align:-3px}
+
+/* dialogs and toast */
+html[data-theme=app] .authcard{border-radius:20px}
+@media(max-width:639px){html[data-theme=app] .authcard{border-radius:20px 20px 0 0}}
+html[data-theme=app] .authcard h3{color:var(--ink)}
+html[data-theme=app] .atabs{background:var(--soft);border-radius:12px}
+html[data-theme=app] .atabs button{border-radius:8px}
+html[data-theme=app] .atabs button.on{color:var(--ink);box-shadow:none;border:1px solid var(--line)}
+html[data-theme=app] .toast{background:var(--ink);color:#fff;border-radius:12px;backdrop-filter:none}
+html[data-theme=app] .a11ybtn{background:var(--ink);box-shadow:0 4px 12px rgba(0,0,0,.18)}
+#wtOverlay b{color:var(--ink)}
+.wtspin::before{border-color:var(--jade2);border-top-color:var(--jade);border-right-color:var(--jade)}
+.strip b.ld{background:rgba(255,255,255,.35);animation:none}
+
+/* phone app bar: solid, no liquid glass, no bounce */
+@media(max-width:760px){
+  html[data-theme=app] .bnav{background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none;border:1px solid var(--line);border-radius:16px;box-shadow:0 4px 16px rgba(36,34,31,.10);padding:4px}
+  html[data-theme=app] .bnav button{font-size:12px;font-weight:500;color:var(--muted);border-radius:12px;padding:8px 0}
+  html[data-theme=app] .bnav button.on{color:var(--jade)}
+  html[data-theme=app] .bnav button.on svg{transform:none}
+  html[data-theme=app] .bpill{top:4px;bottom:4px;border-radius:12px;background:var(--jade2);box-shadow:none;transition:transform .25s var(--ease),width .25s var(--ease)}
+  html[data-theme=app] .cover{margin:8px 8px 0;border-radius:16px}
+  html[data-theme=app] .cover h1{font-size:clamp(38px,11vw,52px)}
+  html[data-theme=app] .wz{border-radius:16px}
+  html[data-theme=app] .wz-body{padding:20px 16px 4px}
+  html[data-theme=app] .wz-nav{padding:12px 16px 16px}
+  html[data-theme=app] .wz-steps span{font-size:12px}
+  html[data-theme=app] .sh{flex-direction:column;align-items:flex-start;gap:4px}
+}
