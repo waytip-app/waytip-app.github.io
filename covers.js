@@ -20,6 +20,11 @@ export const GLYPH={
  transport:'<rect x="120" y="80" width="160" height="90" rx="18" fill="#fff"/><rect x="138" y="96" width="124" height="34" rx="6" fill="#000" opacity=".15"/><circle cx="155" cy="178" r="12" fill="#fff"/><circle cx="245" cy="178" r="12" fill="#fff"/>',
  tip:'<circle cx="200" cy="105" r="45" fill="#fff"/><rect x="182" y="155" width="36" height="22" rx="4" fill="#fff"/>'};
 let mid=0;
-export function mini(cat){const [a,b]=PAL[cat]||PAL.see;const u='m'+(++mid);
- return `<svg viewBox="0 0 400 230" preserveAspectRatio="xMidYMid slice" style="color:${b}"><defs><linearGradient id="${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="400" height="230" fill="url(#${u})"/>${GLYPH[cat]||GLYPH.see}</svg>`}
+// sunset tints: soft ground + purple, pink and peach ink (no hue gradients)
+const TINT={purple:['#efe6fb','#6a4bb0'],pink:['#fde4ea','#d4506f'],peach:['#ffeadd','#e07a4f']};
+const CAT_TINT={see:'purple',museum:'purple',night:'purple',stay:'purple',jewish:'purple',transport:'purple',spa:'pink',shop:'pink',kidsfun:'pink',food:'peach',cafe:'peach',streetfood:'peach',tour:'peach',nature:'peach',hike:'peach',beach:'purple',sport:'pink',tip:'peach'};
+export function mini(cat){
+ const [bg,ink]=TINT[CAT_TINT[cat]||'purple'];
+ const g=(GLYPH[cat]||GLYPH.see).replace(/(fill|stroke)="#fff"/g,'$1="currentColor"');
+ return `<svg viewBox="0 0 400 230" preserveAspectRatio="xMidYMid slice" style="color:${ink}"><rect width="400" height="230" fill="${bg}"/>${g}</svg>`}
 export const TRIP_ICON={couple:'see',honeymoon:'spa',army:'hike',backpack:'tour',solo:'cafe',girls:'shop',friends:'night',bachelor:'night',family:'kidsfun',teens:'sport',multigen:'stay',seniors:'museum',business:'transport',short:'food'};
