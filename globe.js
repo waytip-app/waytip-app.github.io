@@ -34,6 +34,7 @@
   function draw(now) {
     requestAnimationFrame(draw);
     if (!visible || !land || !size) return;
+    if (!box.classList.contains('ready')) box.classList.add('ready');
     if (!drag && !RM && !sel) rot[0] += 0.06;
     proj.rotate(rot);
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, size, size);

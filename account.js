@@ -1,7 +1,7 @@
 // חלון התחברות: גוגל, מייל וסיסמה, או כניסה כאורח
 import { auth, loginGoogle, signupEmail, loginEmail, resetPassword, loginGuest, loginToken } from './firebase.js?v=2611200322';
 import { SERVER_URL } from './config.js?v=2611200322';
-import { startAuthentication } from 'https://cdn.jsdelivr.net/npm/@simplewebauthn/browser@10.0.0/+esm';
+import { startAuthentication } from './vendor/webauthn.js';
 const canPasskey = () => !!(window.PublicKeyCredential && navigator.credentials);
 // כניסה עם טביעת אצבע / Face ID: השרת מאמת ומחזיר כניסה חד-פעמית
 async function passkeyLogin() {
