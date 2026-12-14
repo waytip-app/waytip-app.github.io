@@ -472,7 +472,7 @@ function render() {
   let W = web.filter((w) => inLang(w) && passW(w));
   if ([...F.prefs].some((p) => DIET.includes(p))) W.sort((a, b) => (b.osm ? 1 : 0) - (a.osm ? 1 : 0));
   $('webSub').textContent = !web.length ? '' : `${W.length} מקומות${active ? ' שמתאימים לסינון' : ''}`;
-  $('web').innerHTML = loadingW ? loaderBlock('אוספים המלצות מהרשת…') : W.slice(0, 60).map((w) => {
+  $('web').innerHTML = loadingW ? loaderBlock('אוספים המלצות מהרשת…') : W.slice(0, webShow).map((w) => {
     const g = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((w.enTitle || w.name) + ' ' + dest.enName);
     const diet = wTags(w).filter((t) => DIET.includes(t)).map((t) => ' · ' + T[t]).join('');
     const tx = wText(w), y = why(w);
@@ -481,6 +481,8 @@ function render() {
       <div class="acts"><a href="${g}" target="_blank" rel="noopener">ביקורות בגוגל</a><a href="https://www.tripadvisor.com/Search?q=${encodeURIComponent(w.name + ' ' + dest.enName)}" target="_blank" rel="noopener">טריפאדווייזר</a>${/^https?:\/\//.test(w.url) ? `<a href="${esc(w.url)}" target="_blank" rel="noopener">${w.wp ? 'ויקיפדיה' : 'אתר'}</a>` : ''}
       <button data-w="${esc(w.name)}" data-c="${w.cat}">כתבו המלצה</button></div></article>`;
   }).join('') || (web.length || osmFail ? emptyWeb() : `<div class="empty" style="grid-column:1/-1"><b>אין מידע מפורט ליעד הזה</b>ראו בקישור למטה</div>`);
+  if (!loadingW && W.length > webShow) $('web').insertAdjacentHTML('beforeend', `<div style="grid-column:1/-1;text-align:center"><button class="btn line" type="button" id="webMore">עוד ${Math.min(60, W.length - webShow)} המלצות (מתוך ${W.length})</button></div>`);
+  if ($('webMore')) $('webMore').onclick = () => { webShow += 60; render(); };
   if ($('osmRetry')) $('osmRetry').onclick = () => loadWeb();
   scheduleAI();
   document.querySelectorAll('[data-w]').forEach((b) => b.onclick = () => { $('fPlace').value = b.dataset.w; $('fCat').value = b.dataset.c; $('s-write').scrollIntoView({ behavior: 'smooth' }); });
@@ -538,7 +540,7 @@ async function loadWeb() {
   web = [];
   const me = dest;
   $('wvLink').href = 'https://en.wikivoyage.org/wiki/' + encodeURIComponent(dest.enName.replace(/ /g, '_'));
-  loadingW = true; render();
+  loadingW = true; webShow = 60; render();
   // מה שמגיע מהר (ויקימסע, ויקיפדיה) מוצג מיד; המקומות מהמפה מצטרפים כשהם מגיעים
   osmLoading = true;
   const osmP = loadOSM(dest).finally(() => { osmLoading = false; });
@@ -562,7 +564,7 @@ const wvText = (t) => fetch(`https://en.wikivoyage.org/w/api.php?action=parse&pa
 async function loadWV(title) {
   const wt = await wvText(title);
   let list = parseListings(wt);
-  if (list.length >= 25) return list;
+  if (list.length >= 150) return list;
   // דפי משנה (שכונות): Paris/Le Marais וכו׳, ואם אין – הערים המרכזיות שמופיעות בדף
   let subs = [];
   try {
@@ -573,7 +575,7 @@ async function loadWV(title) {
     const sec = (wt.match(/==\s*(Cities|Districts|Regions)\s*==([\s\S]*?)\n==[^=]/i) || [])[2] || '';
     subs = [...sec.matchAll(/\[\[([^\]|#]+)(?:\|[^\]]*)?\]\]/g)].map((m) => m[1].trim()).filter((t) => !/:/.test(t));
   }
-  subs = [...new Set(subs)].slice(0, 5);
+  subs = [...new Set(subs)].slice(0, 8);
   const more = await Promise.all(subs.map((t) => within(wvText(t), 5000).then((w) => parseListings(w || ''))));
   const seen = new Set(list.map((w) => w.name));
   for (const arr of more) for (const w of arr) if (!seen.has(w.name)) { seen.add(w.name); list.push(w); }
@@ -583,7 +585,7 @@ async function loadWV(title) {
 
 // ---- ויקיפדיה: אתרים ואטרקציות ליד היעד, בעברית ובאנגלית (חינמי, CC BY-SA) ----
 async function wikiNear(lang, d) {
-  const u = `https://${lang}.wikipedia.org/w/api.php?action=query&generator=geosearch&ggscoord=${d.lat}|${d.lon}&ggsradius=10000&ggslimit=40&ggsnamespace=0`
+  const u = `https://${lang}.wikipedia.org/w/api.php?action=query&generator=geosearch&ggscoord=${d.lat}|${d.lon}&ggsradius=10000&ggslimit=150&ggsnamespace=0`
     + `&prop=extracts|pageimages|description|langlinks&exintro=1&explaintext=1&exsentences=2&exlimit=max&piprop=thumbnail&pithumbsize=400&lllang=en&lllimit=max&format=json&formatversion=2&origin=*`;
   try {
     const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 8000);
@@ -615,7 +617,7 @@ const OSM_SETS = [
   ['halal', '["diet:halal"~"^(yes|only)$"]'], ['vegetarian', '["diet:vegetarian"="only"]'], ['jewish', '["amenity"="place_of_worship"]["religion"="jewish"]'],
   ['kosher2', '["kosher"~"^(yes|only)$"]'], ['kname', '["name"~"kosher|chabad|כשר|חב\\"ד",i]'], ['kcuisine', '["cuisine"~"kosher|jewish",i]'],
 ];
-let osmFail = false, osmLoading = false;
+let osmFail = false, osmLoading = false, webShow = 60;
 async function loadOSM(d) {
   if (d.lat == null) return [];
   const R = 20000, at = `(around:${R},${d.lat},${d.lon})`;
@@ -825,7 +827,9 @@ const localISO = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toIS
 wzShow();
 
 // שורת "איזה טיול אתם מתכננים?"
-$('inspo').innerHTML = TRIPS.slice(0, 8).map(([k, v]) => `<button type="button" class="ins" data-t="${k}"><span class="ins-ph">${mini(TRIP_ICON[k])}</span><b>${v}</b></button>`).join('');
+const TI = { heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>', ring: '<circle cx="12" cy="14" r="6"/><path d="M9 4h6l-3 4z"/>', mount: '<path d="M3 20l6-10 4 6 3-4 5 8z"/>', pack: '<rect x="6" y="6" width="12" height="15" rx="3"/><path d="M9 6V4h6v2M6 13h12"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', bag: '<path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/>', users: '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20a6 6 0 0 1 12 0M15 20a4 4 0 0 1 7-2.6"/>', glass: '<path d="M7 3h10l-1 7a4 4 0 0 1-8 0z"/><path d="M12 14v6M8 21h8"/>' };
+const TRIP_CARD = { couple: ['heart', 'מסעדות שקטות, תצפיות ומלונות רומנטיים'], honeymoon: ['ring', 'רגעים מיוחדים ושדרוגים ששווה לבקש'], army: ['mount', 'מסלולים, הוסטלים ומה שבאמת שווה את הכסף'], backpack: ['pack', 'זול, חכם ובלי לוותר על החוויה'], solo: ['user', 'בטיחות, מפגשים ומקומות נוחים לבד'], girls: ['bag', 'שופינג, ספא ובתי קפה יפים'], friends: ['users', 'אוכל, לילה וחוויות קבוצתיות'], bachelor: ['glass', 'מסיבות, ברים ופעילויות לקבוצה'] };
+$('inspo').innerHTML = TRIPS.slice(0, 8).map(([k, v]) => { const [ic, d] = TRIP_CARD[k] || ['heart', '']; return `<button type="button" class="ins" data-t="${k}"><svg class="ins-ic" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${TI[ic]}</svg><b>${v}</b><span class="ins-d">${d}</span></button>`; }).join('');
 document.querySelectorAll('.ins').forEach((b) => b.onclick = () => { W.trip = b.dataset.t; wzShow(); $('wz').scrollIntoView({ behavior: 'smooth', block: 'center' }); toast('נבחר: ' + T[b.dataset.t]); });
 
 // רמז גלילה בתחתית התמונה

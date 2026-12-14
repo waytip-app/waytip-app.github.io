@@ -1,5 +1,5 @@
 // טעינה של WayTip: הלוגו במרכז ועיגול שמסתובב סביבו
-export const MARK = 'assets/mark-color.png';
+export const MARK = 'assets/mark-sunset.png';
 export function loaderSVG(size = 72) {
   return `<span class="wtspin" style="--s:${size}px" aria-hidden="true"><img src="${MARK}" alt=""></span>`;
 }

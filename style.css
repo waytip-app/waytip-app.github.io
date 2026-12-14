@@ -773,11 +773,14 @@ html[data-theme=app] .sec.band::after{content:"";position:absolute;inset:0;z-ind
 html[data-theme=app] .sec.band>*{max-width:1200px;margin-inline:auto}
 html[data-theme=app] .sec.band .sh{display:flex;width:fit-content;margin-inline-start:max(0px,calc((100% - 1200px)/2));flex-direction:column;align-items:flex-start;gap:4px;padding:28px 48px;margin-inline-start:-48px;background:radial-gradient(closest-side,rgba(255,242,244,.9),rgba(255,242,244,.55) 60%,rgba(255,242,244,0));border:0;box-shadow:none}
 html[data-theme=app] .inspo{gap:12px}
-html[data-theme=app] .ins{display:flex;flex-direction:column;gap:10px;align-items:flex-start;padding:12px;border-radius:20px;color:var(--ink);transition:background-color .25s var(--ease),transform .25s var(--ease)}
+html[data-theme=app] .ins{display:flex;flex-direction:column;gap:10px;align-items:flex-start;text-align:start;padding:20px;border-radius:20px;color:var(--ink);transition:background-color .25s var(--ease),transform .25s var(--ease)}
 html[data-theme=app] .ins:hover{background:var(--glass2);transform:translateY(-3px)}
 html[data-theme=app] .ins-ph{width:100%;border-radius:14px;filter:none;box-shadow:none;margin:0}
 html[data-theme=app] .ins:hover .ins-ph svg{transform:none}
-html[data-theme=app] .ins b{color:var(--ink);font-weight:400;font-size:17px;padding-inline:4px}
+html[data-theme=app] .ins b{color:var(--ink);font-weight:400;font-size:19px}
+html[data-theme=app] .ins-ic{color:var(--purple)}
+html[data-theme=app] .ins-d{color:var(--ink2);font-size:14px;line-height:1.45}
+@media(max-width:900px){html[data-theme=app] .inspo{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* featured destinations: real photos, cards fit the row exactly */
 html[data-theme=app] .pop{grid-auto-columns:calc((100% - 48px)/4);gap:16px;padding:4px 0 18px}
 @media(max-width:1000px){html[data-theme=app] .pop{grid-auto-columns:calc((100% - 16px)/2)}}
@@ -821,3 +824,23 @@ html[data-theme=app] :is(.foot-note,.foot-links a,.foot-links button,footer){col
   html[data-theme=app] .topbar{top:6px;margin-top:6px}
 }
 @media(prefers-reduced-motion:reduce){.gpop,.ins{transition:none}}
+/* sign-in / sign-up dialog in the new colours */
+html[data-theme=app] .authbox{background:rgba(120,70,120,.28);backdrop-filter:blur(6px)}
+html[data-theme=app] .authcard{background:linear-gradient(180deg,rgba(255,246,248,.92),rgba(255,236,228,.92));-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--edge);box-shadow:0 24px 60px rgba(120,60,110,.25)}
+html[data-theme=app] .authcard .alogo{width:64px;height:64px}
+html[data-theme=app] .authcard h3{font-size:24px;color:var(--ink)}
+html[data-theme=app] .authcard .asub,html[data-theme=app] .authcard label,html[data-theme=app] .aor,html[data-theme=app] .aterms{color:var(--muted)}
+html[data-theme=app] .aor::before,html[data-theme=app] .aor::after{background:rgba(106,75,176,.18)}
+html[data-theme=app] .authcard .ax{background:rgba(255,255,255,.7);color:var(--ink)}
+html[data-theme=app] .gbtn{background:#fff;border:1px solid var(--edge);border-radius:14px;color:var(--ink)}
+html[data-theme=app] .gbtn:hover{background:#fff7f9}
+html[data-theme=app] .pkbtn{background:rgba(106,75,176,.1);border:1px solid rgba(106,75,176,.35);color:var(--purple);border-radius:14px}
+html[data-theme=app] .atabs{background:rgba(106,75,176,.1);border-radius:14px}
+html[data-theme=app] .atabs button{color:var(--muted);border-radius:11px}
+html[data-theme=app] .atabs button.on{background:#fff;color:var(--purple);border:0;box-shadow:0 1px 4px rgba(106,75,176,.15)}
+html[data-theme=app] .authcard input:focus{outline:none;border-color:var(--purple);box-shadow:0 0 0 3px rgba(106,75,176,.18)}
+html[data-theme=app] .amsg.ok{color:var(--purple)}
+html[data-theme=app] .amsg.err{color:#c0394f}
+html[data-theme=app] .aforgot{color:var(--purple)}
+html[data-theme=app] .aguest{color:var(--muted)}
+html[data-theme=app] .authcard .btn.w{min-height:48px}
