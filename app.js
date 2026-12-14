@@ -14,7 +14,6 @@ import './reviews-web.js?v=2611200322';
 import { TRIPS, CATS, PREFS, PREF_GROUPS, T, KW, catFor } from './vocab.js?v=2611200322';
 import { mini, TRIP_ICON } from './covers.js?v=2611200322';
 import { startRegistration, startAuthentication } from 'https://cdn.jsdelivr.net/npm/@simplewebauthn/browser@10.0.0/+esm';
-const HEART = (on) => `<svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>`;
 
 const $ = (id) => document.getElementById(id);
 let user = null, dest = null, reviews = [], web = [], rating = 5;
@@ -41,7 +40,7 @@ function openMenu(btn) {
     document.addEventListener('click', (e) => { if (!e.target.closest('#acctMenu') && !e.target.closest('[data-login]') && !e.target.closest('#bnAcct')) m.classList.add('hidden'); }); }
   const u = user;
   m.innerHTML = `<div class="am-h">${esc(u.isAnonymous ? 'מחוברים כאורח' : (u.email || u.displayName || ''))}</div>
-    <button role="menuitem" data-a="saved">היעדים השמורים שלי (${savedList().length})</button>
+    <button role="menuitem" data-a="saved">♥ היעדים השמורים שלי (${savedList().length})</button>
     ${u.isAnonymous ? '<button role="menuitem" data-a="upgrade">יצירת חשבון (כדי לכתוב המלצות)</button>' : ''}
     ${!u.isAnonymous && !u.emailVerified ? '<button role="menuitem" data-a="verify">שליחת מייל אימות שוב</button>' : ''}
     ${!u.isAnonymous && u.emailVerified && window.PublicKeyCredential ? '<button role="menuitem" data-a="passkey">הפעלת כניסה עם טביעת אצבע / Face ID</button>' : ''}
@@ -90,18 +89,18 @@ onSaved((l) => { drawSaved(l); drawSaveBtn(); });
 function goSaved() {
   if ($('destPage').classList.contains('hidden')) $('savedSec').scrollIntoView({ behavior: 'smooth' });
   else { $('home').click(); setTimeout(() => $('savedSec').scrollIntoView({ behavior: 'smooth' }), 50); }
-  if (!savedList().length) toast('עוד לא שמרתם יעדים. לחצו על שמירה בדף של יעד');
+  if (!savedList().length) toast('עוד לא שמרתם יעדים. לחצו על ♡ בדף של יעד');
 }
 function drawSaveBtn() {
   const b = $('saveDest'); if (!b || !dest) return;
   const on = isSaved(dest.id);
   b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
-  b.innerHTML = `${HEART(on)} ${on ? 'נשמר' : 'שמירה'}`;
+  b.innerHTML = `<span aria-hidden="true">${on ? '♥' : '♡'}</span> ${on ? 'נשמר' : 'שמירה'}`;
 }
 $('saveDest').onclick = async () => {
   if (!user) { try { await login({ reason: 'כדי לשמור את היעד גם לפעם הבאה' }); } catch (e) { return; } }
   const on = await toggleSaved({ id: dest.id, name: dest.name, country: dest.country, cc: dest.cc, from: $('from').value, to: $('to').value, trip: F.trip });
-  toast(on ? `${dest.name} נשמר ביעדים שלך` : 'הוסר מהשמורים');
+  toast(on ? `${dest.name} נשמר ביעדים שלך ♥` : 'הוסר מהשמורים');
 };
 
 // ================= תמונות =================
@@ -200,12 +199,12 @@ const POPULAR = [
   { id: 2643743, he: 'לונדון', en: 'London', country: 'United Kingdom', heC: 'בריטניה', cc: 'gb' },
   { id: 3128760, he: 'ברצלונה', en: 'Barcelona', country: 'Spain', heC: 'ספרד', cc: 'es' },
 ];
-$('pop').innerHTML = POPULAR.map((p, i) => `<button class="pc" data-i="${i}"><div class="art" id="pa${i}"></div><span class="pheart" role="button" tabindex="0" data-ps="${i}" aria-label="שמירה">${HEART(false)}</span><div class="t"><b>${p.he}</b><span><span class="flag">${flag(p.cc)}</span>${p.heC}</span></div></button>`).join('');
+$('pop').innerHTML = POPULAR.map((p, i) => `<button class="pc" data-i="${i}"><div class="art" id="pa${i}"></div><span class="pheart" role="button" tabindex="0" data-ps="${i}" aria-label="שמירה">♡</span><div class="t"><b>${p.he}</b><span><span class="flag">${flag(p.cc)}</span>${p.heC}</span></div></button>`).join('');
 POPULAR.forEach((p, i) => paint($('pa' + i), p.en, p.country));
-const popSave = (i) => { const p = POPULAR[i]; toggleSaved({ id: p.id, name: p.he, country: p.heC, cc: p.cc }).then((on) => toast(on ? 'נשמר' : 'הוסר מהשמורים')); };
+const popSave = (i) => { const p = POPULAR[i]; toggleSaved({ id: p.id, name: p.he, country: p.heC, cc: p.cc }).then((on) => toast(on ? 'נשמר ♥' : 'הוסר מהשמורים')); };
 document.querySelectorAll('.pc').forEach((b) => b.onclick = (e) => { const h = e.target.closest('.pheart'); if (h) { e.stopPropagation(); popSave(+h.dataset.ps); return; } openById(POPULAR[+b.dataset.i].id); });
 document.querySelectorAll('.pheart').forEach((h) => h.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); popSave(+h.dataset.ps); } });
-onSaved(() => document.querySelectorAll('.pheart').forEach((h) => { const on = isSaved(POPULAR[+h.dataset.ps].id); h.innerHTML = HEART(on); h.classList.toggle('on', on); }));
+onSaved(() => document.querySelectorAll('.pheart').forEach((h) => { const on = isSaved(POPULAR[+h.dataset.ps].id); h.textContent = on ? '♥' : '♡'; h.classList.toggle('on', on); }));
 
 // ================= תכנון: יעד ← תאריכים ← אופי טיול ← העדפות =================
 const W = { id: null, trip: '', cat: '', prefs: new Set() };
@@ -740,11 +739,11 @@ function scheduleAI() {
 }
 function drawAI() {
   const box = $('aiBox');
-  if (aiLoading) { box.classList.remove('hidden'); box.innerHTML = `<h3>המלצות AI בשבילכם</h3>${loaderBlock('ה-AI בוחר מקומות שמתאימים לחיפוש שלכם…')}`; return; }
+  if (aiLoading) { box.classList.remove('hidden'); box.innerHTML = `<h3><span aria-hidden="true">✨</span> המלצות AI בשבילכם</h3>${loaderBlock('ה-AI בוחר מקומות שמתאימים לחיפוש שלכם…')}`; return; }
   if (!aiData || (!aiData.picks?.length && !aiData.tips?.length)) { box.classList.add('hidden'); box.innerHTML = ''; return; }
   const g = (n) => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(n + ' ' + dest.enName);
   box.classList.remove('hidden');
-  box.innerHTML = `<h3>המלצות AI בשבילכם</h3>
+  box.innerHTML = `<h3><span aria-hidden="true">✨</span> המלצות AI בשבילכם</h3>
     <p class="ainote">נבחר על ידי בינה מלאכותית לפי היעד, התאריכים, אופי הטיול והסינון. מקומות שנמצאו במפה מסומנים ✓, ואת המסומנים "כדאי לוודא" בדקו לפני שהולכים. אלה לא ביקורות של מטיילים, אז בדקו שעות וכשרות מול המקום עצמו.</p>
     ${aiData.picks.length ? `<ol class="aipicks">${aiData.picks.map((p) => `<li><b>${esc(p.name)}</b>${p.verified ? ' <i class="aiv">✓ נמצא במפה</i>' : p.verified === false ? ' <i class="aiv unv">כדאי לוודא</i>' : ''}<span>${esc(p.why)}</span>${p.address ? `<small class="aiaddr">📍 ${esc(p.address)}</small>` : ''}<a class="ainav" href="${p.lat ? `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}` : g(p.name)}" target="_blank" rel="noopener">ניווט</a></li>`).join('')}</ol>` : ''}
     ${aiData.tips?.length ? `<div class="aitips"><b>טיפים לטיול שלכם</b><ul>${aiData.tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}`;
