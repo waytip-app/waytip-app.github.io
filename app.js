@@ -1,4 +1,4 @@
-import { isEN, startI18n, langButton } from './i18n.js?v=2612141800';
+import { isEN, startI18n, langButton } from './i18n.js?v=2612141820';
 import { searchExtra, extraById, searchPop } from './places.js?v=2611200322';
 import './a11y.js?v=2611200322';
 import {
@@ -490,13 +490,14 @@ function render() {
     const g = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((w.enTitle || w.name) + ' ' + dest.enName);
     const diet = wTags(w).filter((t) => DIET.includes(t)).map((t) => ' · ' + T[t]).join('');
     const tx = wText(w), y = why(w);
-    return `<article class="pl"><div class="ph${w.img ? ' img' : ''}"${w.img ? ` style="background-image:url('${esc(w.img)}')"` : ''}>${w.img ? '' : mini(w.cat)}</div><span class="k">${T[w.cat]}${diet}${w.curated ? ' · <i class="cur">נבדק על ידי WayTip</i>' : w.osm ? ' · <i class="osm">OpenStreetMap</i>' : w.wp ? ' · <i class="osm">ויקיפדיה</i>' : ''}</span><h4>${esc(w.name)}</h4>${y.length ? `<div class="why"><b>מתאים לכם:</b> ${y.map(([t, src]) => `<span>✓ <em>${esc(t)}</em>${src ? ` <small>${src}</small>` : ''}</span>`).join('')}</div>` : ''}${tx ? `<p>${esc(tx.slice(0, 240))}${tx.length > 240 ? '…' : ''}</p>` : ''}
+    return `<article class="pl"><div class="ph${w.img ? ' img' : ''}"${w.img ? ` style="background-image:url('${esc(w.img)}')"` : ''}>${w.img ? '' : mini(w.cat)}</div><span class="k">${T[w.cat]}${diet}${w.curated ? ' · <i class="cur">נבדק על ידי WayTip</i>' : w.osm ? ' · <i class="osm">OpenStreetMap</i>' : w.wp ? ' · <i class="osm">ויקיפדיה</i>' : ''}</span><h4>${esc(w.name)}</h4>${y.length ? `<div class="why"><b>מתאים לכם:</b> ${y.map(([t, src]) => `<span>✓ <em>${esc(t)}</em>${src ? ` <small>${src}</small>` : ''}</span>`).join('')}</div>` : ''}${tx ? `<p>${tx.length > 260 ? `${esc(tx.slice(0, 240))}<span class="txmore hidden">${esc(tx.slice(240))}</span><button class="dots" type="button" aria-label="הצגת כל הטקסט" title="הצגת כל הטקסט">…</button>` : esc(tx)}</p>` : ''}
       <button class="revbtn" data-q="${esc(w.name + ', ' + dest.enName)}"><span aria-hidden="true">★</span> דירוג וביקורות</button>
       <div class="acts"><a href="${g}" target="_blank" rel="noopener">ביקורות בגוגל</a><a href="https://www.tripadvisor.com/Search?q=${encodeURIComponent(w.name + ' ' + dest.enName)}" target="_blank" rel="noopener">טריפאדווייזר</a>${/^https?:\/\//.test(w.url) ? `<a href="${esc(w.url)}" target="_blank" rel="noopener">${w.wp ? 'ויקיפדיה' : 'אתר'}</a>` : ''}
       <button data-w="${esc(w.name)}" data-c="${w.cat}">כתבו המלצה</button></div></article>`;
   }).join('') || (web.length || osmFail ? emptyWeb() : `<div class="empty" style="grid-column:1/-1"><b>אין מידע מפורט ליעד הזה</b>ראו בקישור למטה</div>`);
   if (!loadingW && W.length > webShow) $('web').insertAdjacentHTML('beforeend', `<div style="grid-column:1/-1;text-align:center"><button class="btn line" type="button" id="webMore">עוד ${Math.min(60, W.length - webShow)} המלצות (מתוך ${W.length})</button></div>`);
   if ($('webMore')) $('webMore').onclick = () => { webShow += 60; render(); };
+  $('web').querySelectorAll('.dots').forEach((b) => b.onclick = () => { b.previousElementSibling.classList.remove('hidden'); b.remove(); });
   if ($('osmRetry')) $('osmRetry').onclick = () => loadWeb();
   scheduleAI();
   document.querySelectorAll('[data-w]').forEach((b) => b.onclick = () => { $('fPlace').value = b.dataset.w; $('fCat').value = b.dataset.c; $('s-write').scrollIntoView({ behavior: 'smooth' }); });
