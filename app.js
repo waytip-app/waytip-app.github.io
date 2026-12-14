@@ -480,7 +480,8 @@ function render() {
       + '</div>';
   };
   const inLang = (w) => !w.wp || w.wp === (isEN ? 'en' : 'he');
-  let W = web.filter((w) => inLang(w) && passW(w));
+  const seenN = new Set(), keyN = (w) => String(w.enTitle || w.name || '').toLowerCase().replace(/[^a-z0-9\u0590-\u05ff]+/g, '');
+  let W = web.filter((w) => inLang(w) && passW(w)).filter((w) => { const k = keyN(w); if (!k || seenN.has(k)) return !k; seenN.add(k); return true; });
   if (F.prefs.size || F.trip) W = byFit(W);
   $('webSub').textContent = !web.length ? '' : `${W.length} מקומות${active ? ' שמתאימים לסינון' : ''}`;
   const dietOn = [...F.prefs].some((p) => DIETP.includes(p));
@@ -557,6 +558,7 @@ async function loadWeb() {
   // מה שמגיע מהר (ויקימסע, ויקיפדיה) מוצג מיד; המקומות מהמפה מצטרפים כשהם מגיעים
   osmLoading = true;
   const osmP = loadOSM(dest).finally(() => { osmLoading = false; });
+  const genP = osmP.then(() => loadOSMGeneral(dest)).catch(() => []);
   const [wv, wp] = await Promise.all([loadWV(dest.enName), loadWiki(dest)]);
   if (me !== dest) return;
   const names = new Set(wv.map((w) => w.name.toLowerCase()));
@@ -566,9 +568,12 @@ async function loadWeb() {
   loadingW = false; render();
   const osm = await osmP;
   if (me !== dest) return;
-  if (!osm.length) { render(); return; }
-  web = [...osm, ...web];
+  if (osm.length) web = [...osm, ...web];
   loadingW = false; render();
+  const gen = await genP;
+  if (me !== dest || !gen.length) return;
+  web = [...web, ...gen];
+  render();
 }
 
 // ---- ויקימסע: הדף של היעד, ואם יש בו מעט מקומות – גם דפי השכונות / הערים שלו ----
@@ -628,9 +633,39 @@ async function loadWiki(d) {
 const OSM_SETS = [
   ['kosher', '["diet:kosher"~"^(yes|only)$"]'], ['vegan', '["diet:vegan"~"^(yes|only)$"]'], ['glutenfree', '["diet:gluten_free"~"^(yes|only)$"]'],
   ['halal', '["diet:halal"~"^(yes|only)$"]'], ['vegetarian', '["diet:vegetarian"="only"]'], ['jewish', '["amenity"="place_of_worship"]["religion"="jewish"]'],
-  ['kosher2', '["kosher"~"^(yes|only)$"]'], ['kname', '["name"~"kosher|chabad|כשר|חב\\"ד",i]'], ['kcuisine', '["cuisine"~"kosher|jewish",i]'],
+  ['kosher2', '["kosher"~"^(yes|only)$"]'], ['kname', '["name"~"kosher|chabad|habad|lubavitch|beit chabad|beth chabad|כשר|חב\\"ד|חבד|בית חב",i]'], ['kcuisine', '["cuisine"~"kosher|jewish",i]'],
+  ['klimited', '["diet:kosher"~"limited|partial"]'], ['jcomm', '["community"~"jewish",i]'], ['jop', '["operator"~"chabad|habad|jewish",i]'],
 ];
 let osmFail = false, osmLoading = false, webShow = 60;
+// שאילתה קטנה לכל סוג מקום (שאילתה אחת גדולה נתקעת בשרתי המפה), 3 במקביל, כל אחת מנסה כמה שרתים
+const MIRRORS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
+async function overpassSets(d, sets, per, deg = 0.3) {
+  const dLon = deg / Math.max(0.3, Math.cos(d.lat * Math.PI / 180));
+  const bbox = `${d.lat - deg},${d.lon - dLon},${d.lat + deg},${d.lon + dLon}`;
+  const one = async (f, i) => {
+    const qq = `[out:json][timeout:20][bbox:${bbox}];nwr${f};out center tags ${per};`;
+    for (let k = 0; k < MIRRORS.length; k++) {
+      try {
+        const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 15000);
+        const r = await fetch(MIRRORS[(i + k) % MIRRORS.length], { method: 'POST', body: 'data=' + encodeURIComponent(qq), signal: ctl.signal });
+        clearTimeout(t);
+        if (r.ok) return (await r.json()).elements || [];
+      } catch (e) {}
+    }
+    return null;
+  };
+  const results = [], queue = sets.map((f, i) => [f, i]);
+  await Promise.all([0, 1, 2].map(async () => { while (queue.length) { const [f, i] = queue.shift(); results.push(await one(f, i)); } }));
+  return results;
+}
+// עוד הרבה אפשרויות בכל יעד: מסעדות, בתי קפה, אטרקציות, מוזיאונים, תצפיות וחופים מהמפה
+const GEN_SETS = ['["amenity"="restaurant"]["name"]', '["amenity"="cafe"]["name"]', '["tourism"~"^(attraction|museum|viewpoint|gallery|theme_park|zoo|aquarium)$"]["name"]', '["natural"="beach"]["name"]', '["amenity"~"^(bar|pub|nightclub)$"]["name"]', '["shop"~"^(mall|department_store)$"]["name"]'];
+async function loadOSMGeneral(d) {
+  if (d.lat == null) return [];
+  const res = await overpassSets(d, GEN_SETS, 70, 0.2);
+  const seen = new Set();
+  return res.filter(Boolean).flat().filter((e) => e.tags && e.tags.name && !seen.has(e.id) && seen.add(e.id)).map(osmItem);
+}
 async function loadOSM(d) {
   if (d.lat == null) return [];
   osmFail = false;
@@ -640,27 +675,8 @@ async function loadOSM(d) {
     const r = await fetch(`data/osm/${sl}.json`);
     if (r.ok) { const j = await r.json(); const seen = new Set(); return (j.elements || []).filter((e) => e.tags && e.tags.name && !seen.has(e.id) && seen.add(e.id)).map(osmItem); }
   } catch (e) {}
-  // 2) ישירות מהדפדפן: שאילתה קטנה לכל סוג מקום (שאילתה אחת גדולה נתקעת בשרתי המפה),
-  //    כמה במקביל, כל אחת מנסה כמה שרתים. מספיק שחלק יצליחו.
-  const MIRRORS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
-  const dLat = 0.18, dLon = 0.18 / Math.max(0.3, Math.cos(d.lat * Math.PI / 180));
-  const bbox = `${d.lat - dLat},${d.lon - dLon},${d.lat + dLat},${d.lon + dLon}`;
-  const one = async (f, i) => {
-    const qq = `[out:json][timeout:20][bbox:${bbox}];nwr${f};out center tags 80;`;
-    for (let k = 0; k < MIRRORS.length; k++) {
-      const base = MIRRORS[(i + k) % MIRRORS.length];
-      try {
-        const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 15000);
-        const r = await fetch(base, { method: 'POST', body: 'data=' + encodeURIComponent(qq), signal: ctl.signal });
-        clearTimeout(t);
-        if (r.ok) return (await r.json()).elements || [];
-      } catch (e) {}
-    }
-    return null;
-  };
-  const results = [];
-  const queue = OSM_SETS.map(([, f], i) => [f, i]);
-  await Promise.all([0, 1, 2].map(async () => { while (queue.length) { const [f, i] = queue.shift(); results.push(await one(f, i)); } }));
+  // 2) ישירות מהדפדפן
+  const results = await overpassSets(d, OSM_SETS.map(([, f]) => f), 80);
   const okSets = results.filter(Boolean);
   if (okSets.length) {
     const seen = new Set();
@@ -672,9 +688,9 @@ async function loadOSM(d) {
 function osmItem(e) {
   const g = e.tags;
   const tags = [];
-  const nm = (g.name || '') + ' ' + (g['name:en'] || '') + ' ' + (g.cuisine || '');
-  const chabad = /chabad|חב"ד|lubavitch/i.test(nm);
-  if (/^(yes|only)$/.test(g['diet:kosher'] || g.kosher || '') || /kosher|כשר/i.test(nm)) tags.push('kosher');
+  const nm = (g.name || '') + ' ' + (g['name:en'] || '') + ' ' + (g.cuisine || '') + ' ' + (g.operator || '');
+  const chabad = /chabad|habad|חב"ד|חבד|lubavitch/i.test(nm);
+  if (/^(yes|only|limited|partial)$/.test(g['diet:kosher'] || g.kosher || '') || /kosher|כשר/i.test(nm) || (chabad && /restaurant|cafe|fast_food|deli/.test((g.amenity || '') + (g.shop || '')))) tags.push('kosher');
   if (chabad || g.religion === 'jewish') tags.push('shabbat');
   if (/^(yes|only)$/.test(g['diet:vegan'] || '')) tags.push('vegan');
   if (/^(yes|only)$/.test(g['diet:vegetarian'] || '')) tags.push('vegetarian');
@@ -682,9 +698,10 @@ function osmItem(e) {
   if (/^(yes|only)$/.test(g['diet:halal'] || '')) tags.push('halal');
   if (g.wheelchair === 'yes') tags.push('access');
   const am = g.amenity || '', sh = g.shop || '';
-  const cat = am === 'place_of_worship' || (chabad && !/restaurant|cafe|fast_food/.test(am)) ? 'jewish' : /cafe|ice_cream/.test(am) ? 'cafe' : sh ? 'shop' : 'food';
+  const tu = g.tourism || '';
+  const cat = am === 'place_of_worship' || (chabad && !/restaurant|cafe|fast_food/.test(am)) ? 'jewish' : /museum|gallery/.test(tu) ? 'museum' : /theme_park|zoo|aquarium/.test(tu) ? 'kidsfun' : tu ? 'see' : g.natural === 'beach' ? 'beach' : /bar|pub|nightclub/.test(am) ? 'night' : /cafe|ice_cream/.test(am) ? 'cafe' : sh ? 'shop' : 'food';
   const it = { osm: true, g, cat, tags, url: g.website || g['contact:website'] || '' };
-  Object.defineProperty(it, 'name', { get: () => (isEN ? g['name:en'] : g['name:he']) || g.name });
+  Object.defineProperty(it, 'name', { get: () => (isEN ? g['name:en'] : (g['name:he'] || g['name:en'])) || g.name });
   Object.defineProperty(it, 'text', { get: () => osmText(g, tags) });
   return it;
 }
@@ -693,7 +710,9 @@ function osmText(g, tags) {
   const chabad = /chabad|habad|lubavitch|חב"ד/i.test((g.name || '') + (g.operator || ''));
   const K = E ? { restaurant: 'Restaurant', fast_food: 'Fast food', cafe: 'Café', ice_cream: 'Ice cream', bar: 'Bar', place_of_worship: chabad ? 'Chabad house' : 'Synagogue', supermarket: 'Supermarket', bakery: 'Bakery', butcher: 'Butcher', shop: 'Shop', other: 'Place' }
     : { restaurant: 'מסעדה', fast_food: 'מזון מהיר', cafe: 'בית קפה', ice_cream: 'גלידריה', bar: 'בר', place_of_worship: chabad ? 'בית חב"ד' : 'בית כנסת', supermarket: 'סופרמרקט', bakery: 'מאפייה', butcher: 'קצביה', shop: 'חנות', other: 'מקום' };
-  const kind = K[am] || K[sh] || (sh ? K.shop : K.other);
+  const TK = E ? { attraction: 'Attraction', museum: 'Museum', viewpoint: 'Viewpoint', gallery: 'Gallery', theme_park: 'Theme park', zoo: 'Zoo', aquarium: 'Aquarium', beach: 'Beach', pub: 'Pub', nightclub: 'Nightclub', mall: 'Mall', department_store: 'Department store' }
+    : { attraction: 'אטרקציה', museum: 'מוזיאון', viewpoint: 'נקודת תצפית', gallery: 'גלריה', theme_park: 'פארק שעשועים', zoo: 'גן חיות', aquarium: 'אקווריום', beach: 'חוף', pub: 'פאב', nightclub: 'מועדון', mall: 'קניון', department_store: 'כלבו' };
+  const kind = K[am] || TK[g.tourism] || TK[am] || TK[sh] || (g.natural === 'beach' ? TK.beach : '') || K[sh] || (sh ? K.shop : K.other);
   const addr = [g['addr:street'] && (g['addr:street'] + (g['addr:housenumber'] ? ' ' + g['addr:housenumber'] : '')), g['addr:city']].filter(Boolean).join(', ');
   const kos = tags.includes('kosher') ? (E ? ' · kosher' + (/only/.test(g['diet:kosher']) ? ' (fully)' : '') : ' כשר' + (/only/.test(g['diet:kosher']) ? ' (מלא)' : '')) : '';
   return [kind + kos, g.cuisine && ((E ? 'Cuisine: ' : 'מטבח: ') + g.cuisine.replace(/;/g, ', ')), addr && ((E ? 'Address: ' : 'כתובת: ') + addr),
