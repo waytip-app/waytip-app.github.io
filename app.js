@@ -1,4 +1,4 @@
-import { isEN, startI18n, langButton } from './i18n.js?v=2612141650';
+import { isEN, startI18n, langButton } from './i18n.js?v=2612141800';
 import { searchExtra, extraById, searchPop } from './places.js?v=2611200322';
 import './a11y.js?v=2611200322';
 import {
@@ -434,7 +434,7 @@ const EATS = ['food', 'cafe', 'streetfood', 'jewish', 'shop'];
 // דירוג לפי המסננים: מקומות שמסומנים בדיוק לפי ההעדפות קודם (כשר וכו׳ – מקומות האוכל המתאימים בראש), ואז מה שמתאים לסוג הטיול
 const TRIP_FIT = { couple: ['food', 'cafe', 'see', 'beach', 'spa'], honeymoon: ['spa', 'beach', 'food', 'see'], army: ['hike', 'nature', 'tour', 'night', 'streetfood'], backpack: ['streetfood', 'hike', 'nature', 'tour'], solo: ['tour', 'cafe', 'museum', 'see'], girls: ['shop', 'spa', 'cafe', 'food'], friends: ['night', 'food', 'streetfood', 'tour'], bachelor: ['night', 'food', 'tour'], family: ['kidsfun', 'nature', 'beach', 'museum'], teens: ['sport', 'kidsfun', 'beach', 'tour'], multigen: ['see', 'museum', 'food', 'nature'], seniors: ['museum', 'see', 'cafe'], business: ['food', 'cafe'], short: ['see', 'food', 'cafe'] };
 const fitScore = (w) => {
-  let s = 0; const tg = wTags(w);
+  let s = w.curated ? 20 : 0; const tg = wTags(w);
   for (const p of F.prefs) { if ((w.tags || []).includes(p)) s += 6; else if (tg.includes(p)) s += 3; if (DIETP.includes(p) && EATS.includes(w.cat) && tg.includes(p)) s += 4; }
   if (F.trip && (TRIP_FIT[F.trip] || []).includes(w.cat)) s += 1;
   return s;
@@ -490,7 +490,7 @@ function render() {
     const g = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((w.enTitle || w.name) + ' ' + dest.enName);
     const diet = wTags(w).filter((t) => DIET.includes(t)).map((t) => ' · ' + T[t]).join('');
     const tx = wText(w), y = why(w);
-    return `<article class="pl"><div class="ph${w.img ? ' img' : ''}"${w.img ? ` style="background-image:url('${esc(w.img)}')"` : ''}>${w.img ? '' : mini(w.cat)}</div><span class="k">${T[w.cat]}${diet}${w.osm ? ' · <i class="osm">OpenStreetMap</i>' : w.wp ? ' · <i class="osm">ויקיפדיה</i>' : ''}</span><h4>${esc(w.name)}</h4>${y.length ? `<div class="why"><b>מתאים לכם:</b> ${y.map(([t, src]) => `<span>✓ <em>${esc(t)}</em>${src ? ` <small>${src}</small>` : ''}</span>`).join('')}</div>` : ''}${tx ? `<p>${esc(tx.slice(0, 240))}${tx.length > 240 ? '…' : ''}</p>` : ''}
+    return `<article class="pl"><div class="ph${w.img ? ' img' : ''}"${w.img ? ` style="background-image:url('${esc(w.img)}')"` : ''}>${w.img ? '' : mini(w.cat)}</div><span class="k">${T[w.cat]}${diet}${w.curated ? ' · <i class="cur">נבדק על ידי WayTip</i>' : w.osm ? ' · <i class="osm">OpenStreetMap</i>' : w.wp ? ' · <i class="osm">ויקיפדיה</i>' : ''}</span><h4>${esc(w.name)}</h4>${y.length ? `<div class="why"><b>מתאים לכם:</b> ${y.map(([t, src]) => `<span>✓ <em>${esc(t)}</em>${src ? ` <small>${src}</small>` : ''}</span>`).join('')}</div>` : ''}${tx ? `<p>${esc(tx.slice(0, 240))}${tx.length > 240 ? '…' : ''}</p>` : ''}
       <button class="revbtn" data-q="${esc(w.name + ', ' + dest.enName)}"><span aria-hidden="true">★</span> דירוג וביקורות</button>
       <div class="acts"><a href="${g}" target="_blank" rel="noopener">ביקורות בגוגל</a><a href="https://www.tripadvisor.com/Search?q=${encodeURIComponent(w.name + ' ' + dest.enName)}" target="_blank" rel="noopener">טריפאדווייזר</a>${/^https?:\/\//.test(w.url) ? `<a href="${esc(w.url)}" target="_blank" rel="noopener">${w.wp ? 'ויקיפדיה' : 'אתר'}</a>` : ''}
       <button data-w="${esc(w.name)}" data-c="${w.cat}">כתבו המלצה</button></div></article>`;
@@ -559,10 +559,11 @@ async function loadWeb() {
   osmLoading = true;
   const osmP = loadOSM(dest).finally(() => { osmLoading = false; });
   const genP = osmP.then(() => loadOSMGeneral(dest)).catch(() => []);
-  const [wv, wp] = await Promise.all([loadWV(dest.enName), loadWiki(dest)]);
+  const curP = fetch(`${SERVER_URL}/curated?dest=${encodeURIComponent(dest.enName)}&lat=${dest.lat}&lon=${dest.lon}`).then((r) => r.json()).then((j) => (j.places || []).map((p) => ({ curated: true, cat: p.cat, tags: p.tags || [], name: p.name, text: [p.note, p.address].filter(Boolean).join(' · '), url: p.url || '' }))).catch(() => []);
+  const [wv, wp, cur] = await Promise.all([loadWV(dest.enName), loadWiki(dest), curP]);
   if (me !== dest) return;
   const names = new Set(wv.map((w) => w.name.toLowerCase()));
-  web = [...wv, ...wp.filter((w) => !names.has((w.enTitle || '').toLowerCase()))];
+  web = [...cur, ...wv, ...wp.filter((w) => !names.has((w.enTitle || '').toLowerCase()))];
   await within(translateWeb(wv), 4000); // תיאורים בעברית (נשמרים, אז רק בפעם הראשונה זה לוקח רגע)
   if (me !== dest) return;
   loadingW = false; render();
@@ -795,6 +796,21 @@ function drawAI() {
     ${aiData.picks.length ? `<ol class="aipicks">${aiData.picks.map((p) => `<li><b>${esc(p.name)}</b>${p.verified ? ' <i class="aiv">✓ נמצא במפה</i>' : p.verified === false ? ' <i class="aiv unv">כדאי לוודא</i>' : ''}<span>${esc(p.why)}</span>${p.address ? `<small class="aiaddr">📍 ${esc(p.address)}</small>` : ''}<a class="ainav" href="${p.lat ? `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}` : g(p.name)}" target="_blank" rel="noopener">ניווט</a></li>`).join('')}</ol>` : ''}
     ${aiData.tips?.length ? `<div class="aitips"><b>טיפים לטיול שלכם</b><ul>${aiData.tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}`;
 }
+
+// ================= הצעת מקום שחסר (נכנס לאישור בדף הניהול) =================
+$('sgTags').innerHTML = [['kosher', 'כשר'], ['shabbat', 'שומרי שבת'], ['vegan', 'טבעוני'], ['vegetarian', 'צמחוני'], ['glutenfree', 'ללא גלוטן'], ['halal', 'חלאל'], ['kids', 'ילדים']].map(([k, v]) => `<label><input type="checkbox" value="${k}"> ${v}</label>`).join('');
+$('sgSend').onclick = async () => {
+  const say = (t, ok) => { $('sgMsg').textContent = t; $('sgMsg').className = 'amsg ' + (ok ? 'ok' : 'err'); };
+  const name = $('sgName').value.trim();
+  if (!dest || name.length < 2) return say('כתבו את שם המקום');
+  if (!user || user.isAnonymous) { try { await login({ allowGuest: false, reason: 'כדי להציע מקום צריך חשבון' }); } catch (e) { return; } }
+  try {
+    $('sgSend').classList.add('busy');
+    await api('/place/suggest', { dest: dest.enName, destName: dest.enName, cc: dest.cc, destLat: dest.lat, destLon: dest.lon, name, cat: $('sgCat').value, tags: [...$('sgTags').querySelectorAll('input:checked')].map((x) => x.value), address: $('sgAddr').value, url: $('sgUrl').value, note: $('sgNote').value });
+    say('תודה! המקום נשלח לאישור ויופיע באתר אחרי בדיקה', true);
+    ['sgName', 'sgAddr', 'sgUrl', 'sgNote'].forEach((id) => { $(id).value = ''; }); $('sgTags').querySelectorAll('input').forEach((x) => { x.checked = false; });
+  } catch (e) { say(e.message); } finally { $('sgSend').classList.remove('busy'); }
+};
 
 // ================= טופס המלצה =================
 $('fCat').innerHTML = CATS.map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
