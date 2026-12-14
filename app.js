@@ -454,6 +454,17 @@ function rv(r, inS) {
 }
 
 // כשהרשימה מתעדכנת (מקומות נוספים מהמפה או מה-AI) – הכרטיס שקוראים עכשיו נשאר באותו מקום על המסך
+// באתר בעברית – כל התיאורים שמוצגים מתורגמים לעברית (ומתעדכנים במקום)
+let heBusy = false;
+async function heFill(list) {
+  if (heBusy) return;
+  const need = list.filter((w) => !w.osm && !w.ai && !w.curated && w.text && !w.he && !w.heTried);
+  if (!need.length) return;
+  need.forEach((w) => { w.heTried = true; });
+  heBusy = true;
+  try { await translateWeb(need); } finally { heBusy = false; }
+  if (!isEN && dest) render();
+}
 function keepPlace() {
   const cards = [...document.querySelectorAll('#web .pl')];
   const top = cards.find((c) => c.getBoundingClientRect().bottom > 90);
@@ -488,7 +499,7 @@ function render() {
       + `${osmFail ? '<button class="btn" type="button" id="osmRetry">לנסות לטעון שוב</button> ' : 'ההמלצות של ה-AI למעלה מתאימות לסינון שבחרתם. '}`
       + '</div>';
   };
-  const inLang = (w) => !w.wp || w.wp === (isEN ? 'en' : 'he');
+  const inLang = (w) => !w.wp || w.wp === (isEN ? 'en' : 'he') || !isEN;
   const seenN = new Set(), keyN = (w) => String(w.enTitle || w.name || '').toLowerCase().replace(/[^a-z0-9\u0590-\u05ff]+/g, '');
   const aiItems = (aiData?.picks || []).map((p) => ({ ai: true, verified: p.verified, cat: CATS.some(([k]) => k === p.cat) ? p.cat : /chabad|habad|synagogue|חב"ד|בית כנסת/i.test(p.name + ' ' + p.why) ? 'jewish' : /bakery|מאפי/i.test(p.name + ' ' + p.why) ? 'streetfood' : /grocery|market|supermarket|shop|מכולת|סופר|חנות/i.test(p.name + ' ' + p.why) ? 'shop' : /beach|חוף/i.test(p.name) ? 'beach' : /temple|museum|מקדש|מוזיאון/i.test(p.name) ? 'see' : 'food', name: p.name, text: p.why + (p.address ? ' · ' + p.address : ''), lat: p.lat, lon: p.lon, src: p.src || '', url: p.src || '' }));
   let W = [...web, ...aiItems].filter((w) => inLang(w) && passW(w)).filter((w) => { const k = keyN(w); if (!k || seenN.has(k)) return !k; seenN.add(k); return true; });
@@ -501,7 +512,7 @@ function render() {
     const g = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((w.enTitle || w.name) + ' ' + dest.enName);
     const diet = wTags(w).filter((t) => DIET.includes(t)).map((t) => ' · ' + T[t]).join('');
     const tx = wText(w), y = why(w);
-    return `<article class="pl" data-n="${esc(w.name)}"><div class="ph${w.img ? ' img' : ''}"${w.img ? ` style="background-image:url('${esc(w.img)}')"` : ''}>${w.img ? '' : mini(w.cat)}</div><span class="k">${T[w.cat]}${diet}${w.curated ? ' · <i class="cur">נבדק על ידי WayTip</i>' : w.ai ? (w.verified ? ' · <i class="cur">הצעת AI · ✓ נמצא במפה</i>' : w.src ? ' · <i class="cur">נמצא ברשת · כדאי לוודא</i>' : ' · <i class="osm">הצעת AI · כדאי לוודא</i>') : w.osm ? ' · <i class="osm">OpenStreetMap</i>' : w.wp ? ' · <i class="osm">ויקיפדיה</i>' : ''}</span><h4>${esc(w.name)}</h4>${y.length ? `<div class="why"><b>מתאים לכם:</b> ${y.map(([t, src]) => `<span>✓ <em>${esc(t)}</em>${src ? ` <small>${src}</small>` : ''}</span>`).join('')}</div>` : ''}${tx ? `<p>${tx.length > 260 ? `${esc(tx.slice(0, 240))}<span class="txmore hidden">${esc(tx.slice(240))}</span><button class="dots" type="button" aria-label="הצגת כל הטקסט" title="הצגת כל הטקסט">…</button>` : esc(tx)}</p>` : ''}
+    return `<article class="pl" data-n="${esc(w.name)}"><div class="ph${w.img ? ' img' : ''}"${w.img ? ` style="background-image:url('${esc(w.img)}')"` : ''}>${w.img ? '' : mini(w.cat)}</div><span class="k">${T[w.cat]}${diet}${w.curated ? ' · <i class="cur">נבדק על ידי WayTip</i>' : w.ai ? (w.verified ? ' · <i class="cur">הצעת AI · ✓ נמצא במפה</i>' : w.src ? ' · <i class="cur">נמצא ברשת · כדאי לוודא</i>' : ' · <i class="osm">הצעת AI · כדאי לוודא</i>') : w.osm ? ' · <i class="osm">OpenStreetMap</i>' : w.wp ? ' · <i class="osm">ויקיפדיה</i>' : ''}</span><h4>${esc(w.name)}</h4>${y.length ? `<div class="why"><b>מתאים לכם:</b> ${y.map(([t, src]) => `<span>✓ <em>${esc(t)}</em>${src ? ` <small>${src}</small>` : ''}</span>`).join('')}</div>` : ''}${tx ? `<p dir="auto">${tx.length > 260 ? `${esc(tx.slice(0, 240))}<span class="txmore hidden">${esc(tx.slice(240))}</span><button class="dots" type="button" aria-label="הצגת כל הטקסט" title="הצגת כל הטקסט">…</button>` : esc(tx)}</p>` : ''}
       <button class="revbtn" data-q="${esc(w.name + ', ' + dest.enName)}"><span aria-hidden="true">★</span> דירוג וביקורות</button>
       <div class="acts"><a href="${g}" target="_blank" rel="noopener">ביקורות בגוגל</a><a href="https://www.tripadvisor.com/Search?q=${encodeURIComponent(w.name + ' ' + dest.enName)}" target="_blank" rel="noopener">טריפאדווייזר</a>${/^https?:\/\//.test(w.url) ? `<a href="${esc(w.url)}" target="_blank" rel="noopener">${w.wp ? 'ויקיפדיה' : 'אתר'}</a>` : ''}
       <button data-w="${esc(w.name)}" data-c="${w.cat}">כתבו המלצה</button></div></article>`;
@@ -509,6 +520,7 @@ function render() {
   if (!loadingW && W.length > webShow) $('web').insertAdjacentHTML('beforeend', `<div style="grid-column:1/-1;text-align:center"><button class="btn line" type="button" id="webMore">עוד ${Math.min(60, W.length - webShow)} המלצות (מתוך ${W.length})</button></div>`);
   if ($('webMore')) $('webMore').onclick = () => { webShow += 60; render(); };
   anchor();
+  if (!isEN && !loadingW) heFill(W.slice(0, webShow));
   $('web').querySelectorAll('.dots').forEach((b) => b.onclick = () => { b.previousElementSibling.classList.remove('hidden'); b.remove(); });
   if ($('osmRetry')) $('osmRetry').onclick = () => loadWeb();
   scheduleAI();
@@ -737,16 +749,19 @@ function osmText(g, tags) {
 async function sha1(t) { const b = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join(''); }
 async function translateWeb(list) {
   if (isEN || !list.length) return;
-  const items = list.slice(0, 30).filter((w) => w.text && !w.he);
+  const items = list.filter((w) => w.text && !w.he);
   await Promise.all(items.map(async (w) => {
     try { const d = await getDoc(doc(db, 'trCache', 'he-' + await sha1(w.text.slice(0, 480)))); if (d.exists()) w.he = d.data().t; } catch (e) {}
   }));
   const miss = items.filter((w) => !w.he);
   if (!miss.length) return;
   try {
-    const r = await fetch(SERVER_URL + '/translate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ to: 'he', texts: miss.map((w) => w.text.slice(0, 480)) }) });
-    const { out = [] } = await r.json();
-    miss.forEach((w, i) => { if (out[i]) w.he = out[i]; });
+    for (let a = 0; a < miss.length; a += 40) {
+      const part = miss.slice(a, a + 40);
+      const r = await fetch(SERVER_URL + '/translate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ to: 'he', texts: part.map((w) => w.text.slice(0, 480)) }) });
+      const { out = [] } = await r.json();
+      part.forEach((w, i) => { if (out[i]) w.he = out[i]; });
+    }
   } catch (e) {}
 }
 // היעד שנבחר בטופס: מציגים את השם בשפה הנוכחית

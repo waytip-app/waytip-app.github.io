@@ -898,3 +898,4 @@ html[data-theme=app] .aterms{margin-top:clamp(2px,.8vh,8px)}
 .pl .k .cur{font-style:normal;color:#e8607d}
 .pl .dots{border:0;background:rgba(106,75,176,.12);color:#6a4bb0;border-radius:8px;padding:0 8px;margin-inline-start:4px;font:inherit;font-weight:600;line-height:1.4;cursor:pointer;vertical-align:baseline}
 .pl .dots:hover{background:rgba(106,75,176,.22)}
+.pl p[dir=auto]{text-align:start;direction:unset}
