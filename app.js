@@ -1,4 +1,4 @@
-import { isEN, startI18n, langButton } from './i18n.js?v=2612141820';
+import { isEN, startI18n, langButton } from './i18n.js?v=2612141845';
 import { searchExtra, extraById, searchPop } from './places.js?v=2611200322';
 import './a11y.js?v=2611200322';
 import {
@@ -429,12 +429,13 @@ function why(w) {
   }
   return out;
 }
+let aiT = 0, aiKey = '', aiData = null, aiLoading = false;
 const DIETP = ['kosher', 'vegan', 'vegetarian', 'glutenfree', 'halal', 'shabbat'];
 const EATS = ['food', 'cafe', 'streetfood', 'jewish', 'shop'];
 // דירוג לפי המסננים: מקומות שמסומנים בדיוק לפי ההעדפות קודם (כשר וכו׳ – מקומות האוכל המתאימים בראש), ואז מה שמתאים לסוג הטיול
 const TRIP_FIT = { couple: ['food', 'cafe', 'see', 'beach', 'spa'], honeymoon: ['spa', 'beach', 'food', 'see'], army: ['hike', 'nature', 'tour', 'night', 'streetfood'], backpack: ['streetfood', 'hike', 'nature', 'tour'], solo: ['tour', 'cafe', 'museum', 'see'], girls: ['shop', 'spa', 'cafe', 'food'], friends: ['night', 'food', 'streetfood', 'tour'], bachelor: ['night', 'food', 'tour'], family: ['kidsfun', 'nature', 'beach', 'museum'], teens: ['sport', 'kidsfun', 'beach', 'tour'], multigen: ['see', 'museum', 'food', 'nature'], seniors: ['museum', 'see', 'cafe'], business: ['food', 'cafe'], short: ['see', 'food', 'cafe'] };
 const fitScore = (w) => {
-  let s = w.curated ? 20 : 0; const tg = wTags(w);
+  let s = w.curated ? 20 : w.ai ? (w.verified ? 3 : 1) : 0; const tg = wTags(w);
   for (const p of F.prefs) { if ((w.tags || []).includes(p)) s += 6; else if (tg.includes(p)) s += 3; if (DIETP.includes(p) && EATS.includes(w.cat) && tg.includes(p)) s += 4; }
   if (F.trip && (TRIP_FIT[F.trip] || []).includes(w.cat)) s += 1;
   return s;
@@ -481,7 +482,8 @@ function render() {
   };
   const inLang = (w) => !w.wp || w.wp === (isEN ? 'en' : 'he');
   const seenN = new Set(), keyN = (w) => String(w.enTitle || w.name || '').toLowerCase().replace(/[^a-z0-9\u0590-\u05ff]+/g, '');
-  let W = web.filter((w) => inLang(w) && passW(w)).filter((w) => { const k = keyN(w); if (!k || seenN.has(k)) return !k; seenN.add(k); return true; });
+  const aiItems = (aiData?.picks || []).map((p) => ({ ai: true, verified: p.verified, cat: /chabad|habad|synagogue|חב"ד|בית כנסת/i.test(p.name + ' ' + p.why) ? 'jewish' : /bakery|מאפי/i.test(p.name + ' ' + p.why) ? 'streetfood' : /grocery|market|supermarket|shop|מכולת|סופר|חנות/i.test(p.name + ' ' + p.why) ? 'shop' : /beach|חוף/i.test(p.name) ? 'beach' : /temple|museum|מקדש|מוזיאון/i.test(p.name) ? 'see' : 'food', name: p.name, text: p.why + (p.address ? ' · ' + p.address : ''), lat: p.lat, lon: p.lon }));
+  let W = [...web, ...aiItems].filter((w) => inLang(w) && passW(w)).filter((w) => { const k = keyN(w); if (!k || seenN.has(k)) return !k; seenN.add(k); return true; });
   if (F.prefs.size || F.trip) W = byFit(W);
   $('webSub').textContent = !web.length ? '' : `${W.length} מקומות${active ? ' שמתאימים לסינון' : ''}`;
   const dietOn = [...F.prefs].some((p) => DIETP.includes(p));
@@ -490,7 +492,7 @@ function render() {
     const g = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((w.enTitle || w.name) + ' ' + dest.enName);
     const diet = wTags(w).filter((t) => DIET.includes(t)).map((t) => ' · ' + T[t]).join('');
     const tx = wText(w), y = why(w);
-    return `<article class="pl"><div class="ph${w.img ? ' img' : ''}"${w.img ? ` style="background-image:url('${esc(w.img)}')"` : ''}>${w.img ? '' : mini(w.cat)}</div><span class="k">${T[w.cat]}${diet}${w.curated ? ' · <i class="cur">נבדק על ידי WayTip</i>' : w.osm ? ' · <i class="osm">OpenStreetMap</i>' : w.wp ? ' · <i class="osm">ויקיפדיה</i>' : ''}</span><h4>${esc(w.name)}</h4>${y.length ? `<div class="why"><b>מתאים לכם:</b> ${y.map(([t, src]) => `<span>✓ <em>${esc(t)}</em>${src ? ` <small>${src}</small>` : ''}</span>`).join('')}</div>` : ''}${tx ? `<p>${tx.length > 260 ? `${esc(tx.slice(0, 240))}<span class="txmore hidden">${esc(tx.slice(240))}</span><button class="dots" type="button" aria-label="הצגת כל הטקסט" title="הצגת כל הטקסט">…</button>` : esc(tx)}</p>` : ''}
+    return `<article class="pl"><div class="ph${w.img ? ' img' : ''}"${w.img ? ` style="background-image:url('${esc(w.img)}')"` : ''}>${w.img ? '' : mini(w.cat)}</div><span class="k">${T[w.cat]}${diet}${w.curated ? ' · <i class="cur">נבדק על ידי WayTip</i>' : w.ai ? (w.verified ? ' · <i class="cur">הצעת AI · ✓ נמצא במפה</i>' : ' · <i class="osm">הצעת AI · כדאי לוודא</i>') : w.osm ? ' · <i class="osm">OpenStreetMap</i>' : w.wp ? ' · <i class="osm">ויקיפדיה</i>' : ''}</span><h4>${esc(w.name)}</h4>${y.length ? `<div class="why"><b>מתאים לכם:</b> ${y.map(([t, src]) => `<span>✓ <em>${esc(t)}</em>${src ? ` <small>${src}</small>` : ''}</span>`).join('')}</div>` : ''}${tx ? `<p>${tx.length > 260 ? `${esc(tx.slice(0, 240))}<span class="txmore hidden">${esc(tx.slice(240))}</span><button class="dots" type="button" aria-label="הצגת כל הטקסט" title="הצגת כל הטקסט">…</button>` : esc(tx)}</p>` : ''}
       <button class="revbtn" data-q="${esc(w.name + ', ' + dest.enName)}"><span aria-hidden="true">★</span> דירוג וביקורות</button>
       <div class="acts"><a href="${g}" target="_blank" rel="noopener">ביקורות בגוגל</a><a href="https://www.tripadvisor.com/Search?q=${encodeURIComponent(w.name + ' ' + dest.enName)}" target="_blank" rel="noopener">טריפאדווייזר</a>${/^https?:\/\//.test(w.url) ? `<a href="${esc(w.url)}" target="_blank" rel="noopener">${w.wp ? 'ויקיפדיה' : 'אתר'}</a>` : ''}
       <button data-w="${esc(w.name)}" data-c="${w.cat}">כתבו המלצה</button></div></article>`;
@@ -761,7 +763,6 @@ window.addEventListener('langchange', async () => { // החלפת שפה בלי 
 
 // ================= המלצות AI לפי החיפוש והסינון =================
 // ה-AI בוחר רק מתוך המקומות האמיתיים שנאספו (לא ממציא מקומות ולא כותב ביקורות), ומסביר למה כל אחד מתאים
-let aiT = 0, aiKey = '', aiData = null, aiLoading = false;
 function scheduleAI() {
   if (!dest || loadingW) { $('aiBox').classList.add('hidden'); return; }
   const inLang = (w) => !w.wp || w.wp === (isEN ? 'en' : 'he');
@@ -783,7 +784,7 @@ function scheduleAI() {
       const d = await r.json();
       if (aiKey === key) aiData = d.off ? null : d;
     } catch (e) { if (aiKey === key) aiData = null; }
-    if (aiKey === key) { aiLoading = false; drawAI(); }
+    if (aiKey === key) { aiLoading = false; drawAI(); render(); }
   }, 700);
 }
 function drawAI() {
@@ -794,7 +795,7 @@ function drawAI() {
   box.classList.remove('hidden');
   box.innerHTML = `<h3>המלצות AI בשבילכם</h3>
     <p class="ainote">נבחר על ידי בינה מלאכותית לפי היעד, התאריכים, אופי הטיול והסינון. מקומות שנמצאו במפה מסומנים ✓, ואת המסומנים "כדאי לוודא" בדקו לפני שהולכים. אלה לא ביקורות של מטיילים, אז בדקו שעות וכשרות מול המקום עצמו.</p>
-    ${aiData.picks.length ? `<ol class="aipicks">${aiData.picks.map((p) => `<li><b>${esc(p.name)}</b>${p.verified ? ' <i class="aiv">✓ נמצא במפה</i>' : p.verified === false ? ' <i class="aiv unv">כדאי לוודא</i>' : ''}<span>${esc(p.why)}</span>${p.address ? `<small class="aiaddr">📍 ${esc(p.address)}</small>` : ''}<a class="ainav" href="${p.lat ? `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}` : g(p.name)}" target="_blank" rel="noopener">ניווט</a></li>`).join('')}</ol>` : ''}
+    ${aiData.picks.length ? `<p class="ainote"><b>${aiData.picks.length} מקומות שה-AI הציע נוספו לרשימה למטה</b>, מסודרים לפי הסינון שלכם.</p>` : ''}
     ${aiData.tips?.length ? `<div class="aitips"><b>טיפים לטיול שלכם</b><ul>${aiData.tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}`;
 }
 
