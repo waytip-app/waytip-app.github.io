@@ -633,8 +633,6 @@ const OSM_SETS = [
 let osmFail = false, osmLoading = false, webShow = 60;
 async function loadOSM(d) {
   if (d.lat == null) return [];
-  const R = 20000, at = `(around:${R},${d.lat},${d.lon})`;
-  const q = '[out:json][timeout:20];' + OSM_SETS.map(([k, f], i) => `nwr${f}${at}->.s${i};.s${i} out center tags 40;`).join('');
   osmFail = false;
   // 1) קובץ מוכן מראש ביעדים הפופולריים (מתעדכן כל שבוע ב-GitHub) – מיידי ותמיד עובד
   try {
@@ -642,18 +640,31 @@ async function loadOSM(d) {
     const r = await fetch(`data/osm/${sl}.json`);
     if (r.ok) { const j = await r.json(); const seen = new Set(); return (j.elements || []).filter((e) => e.tags && e.tags.name && !seen.has(e.id) && seen.add(e.id)).map(osmItem); }
   } catch (e) {}
-  // 2) ישירות מהטלפון של המשתמש
-  // כמה שרתים של OpenStreetMap: אם אחד עמוס או איטי, מנסים את הבא
-  for (const base of ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter']) {
-    try {
-      const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 20000);
-      const r = await fetch(base, { method: 'POST', body: 'data=' + encodeURIComponent(q), signal: ctl.signal });
-      clearTimeout(t);
-      if (!r.ok) continue;
-      const els = (await r.json()).elements || [];
-      const seen = new Set();
-      return els.filter((e) => e.tags && e.tags.name && !seen.has(e.id) && seen.add(e.id)).map(osmItem);
-    } catch (e) {}
+  // 2) ישירות מהדפדפן: שאילתה קטנה לכל סוג מקום (שאילתה אחת גדולה נתקעת בשרתי המפה),
+  //    כמה במקביל, כל אחת מנסה כמה שרתים. מספיק שחלק יצליחו.
+  const MIRRORS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
+  const dLat = 0.18, dLon = 0.18 / Math.max(0.3, Math.cos(d.lat * Math.PI / 180));
+  const bbox = `${d.lat - dLat},${d.lon - dLon},${d.lat + dLat},${d.lon + dLon}`;
+  const one = async (f, i) => {
+    const qq = `[out:json][timeout:20][bbox:${bbox}];nwr${f};out center tags 80;`;
+    for (let k = 0; k < MIRRORS.length; k++) {
+      const base = MIRRORS[(i + k) % MIRRORS.length];
+      try {
+        const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 15000);
+        const r = await fetch(base, { method: 'POST', body: 'data=' + encodeURIComponent(qq), signal: ctl.signal });
+        clearTimeout(t);
+        if (r.ok) return (await r.json()).elements || [];
+      } catch (e) {}
+    }
+    return null;
+  };
+  const results = [];
+  const queue = OSM_SETS.map(([, f], i) => [f, i]);
+  await Promise.all([0, 1, 2].map(async () => { while (queue.length) { const [f, i] = queue.shift(); results.push(await one(f, i)); } }));
+  const okSets = results.filter(Boolean);
+  if (okSets.length) {
+    const seen = new Set();
+    return okSets.flat().filter((e) => e.tags && e.tags.name && !seen.has(e.id) && seen.add(e.id)).map(osmItem);
   }
   osmFail = true;
   return [];
