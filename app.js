@@ -431,6 +431,15 @@ function why(w) {
 }
 const DIETP = ['kosher', 'vegan', 'vegetarian', 'glutenfree', 'halal', 'shabbat'];
 const EATS = ['food', 'cafe', 'streetfood', 'jewish', 'shop'];
+// דירוג לפי המסננים: מקומות שמסומנים בדיוק לפי ההעדפות קודם (כשר וכו׳ – מקומות האוכל המתאימים בראש), ואז מה שמתאים לסוג הטיול
+const TRIP_FIT = { couple: ['food', 'cafe', 'see', 'beach', 'spa'], honeymoon: ['spa', 'beach', 'food', 'see'], army: ['hike', 'nature', 'tour', 'night', 'streetfood'], backpack: ['streetfood', 'hike', 'nature', 'tour'], solo: ['tour', 'cafe', 'museum', 'see'], girls: ['shop', 'spa', 'cafe', 'food'], friends: ['night', 'food', 'streetfood', 'tour'], bachelor: ['night', 'food', 'tour'], family: ['kidsfun', 'nature', 'beach', 'museum'], teens: ['sport', 'kidsfun', 'beach', 'tour'], multigen: ['see', 'museum', 'food', 'nature'], seniors: ['museum', 'see', 'cafe'], business: ['food', 'cafe'], short: ['see', 'food', 'cafe'] };
+const fitScore = (w) => {
+  let s = 0; const tg = wTags(w);
+  for (const p of F.prefs) { if ((w.tags || []).includes(p)) s += 6; else if (tg.includes(p)) s += 3; if (DIETP.includes(p) && EATS.includes(w.cat) && tg.includes(p)) s += 4; }
+  if (F.trip && (TRIP_FIT[F.trip] || []).includes(w.cat)) s += 1;
+  return s;
+};
+const byFit = (list) => list.map((w, i) => [fitScore(w), i, w]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).map((x) => x[2]);
 const passW = (w) => (!F.cat || w.cat === F.cat) && [...F.prefs].every((p) => wTags(w).includes(p) || (DIETP.includes(p) && !EATS.includes(w.cat)));
 const wText = (w) => w.osm ? w.text : ((!isEN && w.he) ? w.he : (w.text || ''));
 
@@ -472,7 +481,7 @@ function render() {
   };
   const inLang = (w) => !w.wp || w.wp === (isEN ? 'en' : 'he');
   let W = web.filter((w) => inLang(w) && passW(w));
-  if ([...F.prefs].some((p) => DIET.includes(p))) W.sort((a, b) => (b.osm ? 1 : 0) - (a.osm ? 1 : 0));
+  if (F.prefs.size || F.trip) W = byFit(W);
   $('webSub').textContent = !web.length ? '' : `${W.length} מקומות${active ? ' שמתאימים לסינון' : ''}`;
   const dietOn = [...F.prefs].some((p) => DIETP.includes(p));
   const osmNote = !loadingW && dietOn ? (osmLoading ? '<div class="osmnote" style="grid-column:1/-1"><span class="wtspin" style="--s:22px"></span>מחפשים במפה מקומות שמתאימים להעדפות שלכם…</div>' : osmFail ? '<div class="osmnote" style="grid-column:1/-1"><span>לא הצלחנו לטעון כרגע מהמפה את המקומות שמתאימים להעדפות שלכם (למשל כשר). שאר ההמלצות מופיעות למטה.</span><button class="btn" type="button" id="osmRetry">לנסות לטעון שוב</button></div>' : '') : '';
@@ -726,7 +735,7 @@ function scheduleAI() {
   const inLang = (w) => !w.wp || w.wp === (isEN ? 'en' : 'he');
   const pool = web.filter((w) => inLang(w) && (!F.cat || w.cat === F.cat));
   const good = pool.filter(passW), rest = pool.filter((w) => !passW(w));
-  const list = [...good, ...rest].slice(0, 50);
+  const list = [...byFit(good), ...rest].slice(0, 50);
   const m = months();
   const body = { lang: isEN ? 'en' : 'he', dest: dest.enName, country: dest.country, lat: dest.lat, lon: dest.lon, month: m ? [...m][0] : 0, trip: F.trip, cat: F.cat, prefs: [...F.prefs],
     places: list.map((w) => { const tg = wTags(w).filter((t) => KW[t] || (w.tags || []).includes(t)); return { n: w.name, c: w.cat, t: (tg.length ? '[' + tg.join(',') + '] ' : '') + wText(w).slice(0, 120) }; }) };
