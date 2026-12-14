@@ -1,0 +1,12 @@
+name: Keep server awake
+# השרת החינמי ב-Render "נרדם" אחרי 15 דקות בלי בקשות, והטעינה הבאה איטית.
+# הבדיקה הזו פונה אליו כל 10 דקות כדי שיישאר ער.
+on:
+  schedule: [{ cron: '*/10 * * * *' }]
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - run: curl -s -o /dev/null -w "%{http_code}\n" --max-time 90 https://waytip-server.onrender.com/ || true
