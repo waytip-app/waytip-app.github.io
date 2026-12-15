@@ -925,6 +925,7 @@ $('inspo').innerHTML = TRIPS.slice(0, 8).map(([k, v]) => { const [ic, d] = TRIP_
 document.querySelectorAll('.ins').forEach((b) => b.onclick = () => { W.trip = b.dataset.t; wzShow(); $('wz').scrollIntoView({ behavior: 'smooth', block: 'center' }); toast('נבחר: ' + T[b.dataset.t]); });
 
 // רמז גלילה בתחתית התמונה
+$('addRev').onclick = () => $('s-write').scrollIntoView({ behavior: 'smooth', block: 'start' });
 document.querySelectorAll('.cue').forEach((c) => c.onclick = () => document.getElementById(c.dataset.go).scrollIntoView({ behavior: 'smooth', block: 'start' }));
 addEventListener('scroll', () => document.querySelectorAll('.cue').forEach((c) => c.classList.toggle('gone', scrollY > 60)), { passive: true });
 

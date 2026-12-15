@@ -907,3 +907,7 @@ html[data-theme=app] .aterms{margin-top:clamp(2px,.8vh,8px)}
 .globe .ghint{z-index:2}
 
 #web,#web .pl{overflow-anchor:none}
+
+.addrev{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 18px 0 14px;border:0;border-radius:999px;background:#e8607d;color:#fff;font:inherit;font-size:15px;cursor:pointer;box-shadow:0 6px 18px rgba(232,96,125,.35);transition:transform .15s,box-shadow .15s;flex:none}
+.addrev:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(232,96,125,.42)}.addrev:active{transform:scale(.96)}
+@media(max-width:600px){.addrev span{display:none}.addrev{width:46px;padding:0;justify-content:center}}
