@@ -914,3 +914,5 @@ html[data-theme=app] .aterms{margin-top:clamp(2px,.8vh,8px)}
 
 .cv{width:100%;height:100%;position:relative}
 .cvt{position:absolute;top:12px;inset-inline-start:12px;display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.26);border:1px solid rgba(255,255,255,.6);color:#fff;font-size:13px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+html[data-theme=app] #sug{background:#fdf3f8;-webkit-backdrop-filter:none;backdrop-filter:none;z-index:30;box-shadow:0 14px 34px rgba(106,75,176,.22)}
+html[data-theme=app] #sug li:hover{background:#f5e6f1}
