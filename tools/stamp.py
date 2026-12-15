@@ -7,7 +7,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REF = re.compile(r'((?:\./)?[A-Za-z0-9_\-/]+\.(?:js|css))\?v=[0-9A-Za-z]+')
 files = [f for f in os.listdir(ROOT) if f.endswith(('.js', '.css', '.html')) and os.path.isfile(os.path.join(ROOT, f))]
 raw = {f: open(os.path.join(ROOT, f), encoding='utf-8').read() for f in files}
-norm = lambda t: REF.sub(lambda m: m.group(1), t)
+MARK = re.compile(r"/\*V\*/'[0-9a-f]*'")
+norm = lambda t: MARK.sub("/*V*/''", REF.sub(lambda m: m.group(1), t))
 def deps(f):
     out = []
     for m in REF.finditer(raw[f]):
@@ -30,4 +31,11 @@ for f in files:
     new = REF.sub(rep, raw[f])
     if new != raw[f]:
         open(os.path.join(ROOT, f), 'w', encoding='utf-8').write(new); changed += 1
-print(f'stamped {changed} files')
+# גרסה כוללת: index.html בודק מול version.json (בלי מטמון) ואם הוא ישן – מרענן את עצמו
+total = hashlib.sha1('|'.join(h(f) for f in sorted(files)).encode()).hexdigest()[:10]
+ip = os.path.join(ROOT, 'index.html'); t = open(ip, encoding='utf-8').read()
+t2 = MARK.sub("/*V*/'" + total + "'", t)
+if t2 != t: open(ip, 'w', encoding='utf-8').write(t2); changed += 1
+vp = os.path.join(ROOT, 'version.json'); vj = '{"v":"' + total + '"}\n'
+if not os.path.exists(vp) or open(vp).read() != vj: open(vp, 'w').write(vj); changed += 1
+print(f'stamped {changed} files, version {total}')

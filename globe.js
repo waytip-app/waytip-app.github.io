@@ -102,5 +102,7 @@
   }
   box.addEventListener('pointerdown', (e) => { if (e.target.closest('.gpop')) return; drag = { x: e.clientX, y: e.clientY, r: [...rot], m: 0 }; box.setPointerCapture(e.pointerId); });
   box.addEventListener('pointermove', (e) => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.m = Math.max(drag.m, Math.abs(dx) + Math.abs(dy)); const k = 180 / size; rot = [drag.r[0] + dx * k, Math.max(-60, Math.min(60, drag.r[1] - dy * k))]; });
+  box.addEventListener('pointercancel', () => { drag = null; });
+  box.addEventListener('lostpointercapture', () => { drag = null; });
   box.addEventListener('pointerup', (e) => { if (!drag) return; const r = cv.getBoundingClientRect(); if (drag.m < 6) { const d = pick(e.clientX - r.left, e.clientY - r.top); if (d) select(d); else { sel = null; pop.classList.add('hide'); } } drag = null; });
 })();
