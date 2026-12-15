@@ -468,7 +468,9 @@ async function heFill(list) {
 function keepPlace() {
   const cards = [...document.querySelectorAll('#web .pl')];
   const top = cards.find((c) => c.getBoundingClientRect().bottom > 90);
-  if (!top || scrollY < 200) return () => {};
+  const lt = $('web').getBoundingClientRect().top;
+  // מי שנמצא בתחילת הרשימה נשאר בתחילתה (הרשימה מתמיינת מחדש כשמגיעות המלצות חדשות); עיגון רק למי שגלל עמוק
+  if (!top || scrollY < 200 || lt > -700) return () => {};
   const name = top.dataset.n, y = top.getBoundingClientRect().top;
   return () => { const el = [...document.querySelectorAll('#web .pl')].find((c) => c.dataset.n === name); if (el) window.scrollBy(0, el.getBoundingClientRect().top - y); };
 }

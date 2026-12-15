@@ -905,3 +905,5 @@ html[data-theme=app] .aterms{margin-top:clamp(2px,.8vh,8px)}
 .globe.ready::before{opacity:0}
 .globe canvas{position:relative;z-index:1}
 .globe .ghint{z-index:2}
+
+#web,#web .pl{overflow-anchor:none}
