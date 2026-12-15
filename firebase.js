@@ -1,13 +1,13 @@
-import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { initializeApp } from './vendor/firebase/firebase-app.js';
 import {
   getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut,
   createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail,
   signInAnonymously, linkWithPopup, linkWithCredential, EmailAuthProvider, updateProfile, deleteUser, signInWithCredential, signInWithCustomToken,
-} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+} from './vendor/firebase/firebase-auth.js';
 import {
   getFirestore, collection, query, where, getDocs, getDoc, doc, addDoc, updateDoc, setDoc,
   serverTimestamp, limit, writeBatch, deleteDoc,
-} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+} from './vendor/firebase/firebase-firestore.js';
 import { firebaseConfig } from './config.js?v=2611200322';
 
 const app = initializeApp(firebaseConfig);
