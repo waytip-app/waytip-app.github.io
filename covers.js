@@ -1,4 +1,4 @@
-import { T } from './vocab.js?v=2611200322';
+import { T } from './vocab.js?v=4e75a090ce';
 // איורים קטנים לכרטיסי מקומות וסוגי טיול (כשאין צילום)
 export const PAL={food:['#f4a261','#e76f51'],cafe:['#d4a373','#8d5b3a'],streetfood:['#f6bd60','#f28482'],see:['#8ecae6','#219ebc'],museum:['#cdb4db','#7b5ea7'],tour:['#90be6d','#43aa8b'],nature:['#a7c957','#386641'],hike:['#b5c99a','#5a7a3a'],beach:['#90e0ef','#0096c7'],kidsfun:['#ffd166','#ef476f'],sport:['#4cc9f0','#4361ee'],spa:['#e0c3fc','#8e7dbe'],night:['#3a0ca3','#7209b7'],shop:['#ffafcc','#c9184a'],stay:['#bde0fe','#5e60ce'],jewish:['#a2d2ff','#1d4e89'],transport:['#adb5bd','#495057'],tip:['#e9edc9','#6c8a45']};
 export const GLYPH={
