@@ -130,6 +130,16 @@ async function wvPhoto(en) {
   } catch (e) {}
   return null;
 }
+// גיבוי אחרון: תמונת הערך בוויקיפדיה (רק צילום, לא מפה/דגל)
+async function wikiPhoto(title) {
+  if (!title) return null;
+  try {
+    const v = await (await fetch(`https://en.wikipedia.org/w/api.php?action=query&prop=pageimages&piprop=thumbnail|name&pithumbsize=1600&titles=${encodeURIComponent(title)}&redirects=1&format=json&origin=*`)).json();
+    const p = Object.values(v.query.pages)[0], name = String(p.pageimage || '');
+    if (p.thumbnail && /\.jpe?g$/i.test(name) && !/map|locator|location|flag|coat|seal|logo|diagram|svg/i.test(name) && p.thumbnail.width / p.thumbnail.height < 2.6) return p.thumbnail.source;
+  } catch (e) {}
+  return null;
+}
 async function cachedPhoto(en, country) {
   try {
     const k = photoKey(en, country);
@@ -153,8 +163,8 @@ async function serverPhoto(en, country) {
 // יעד: קודם הבאנר של היעד מוויקימסע (צילום של העיר עצמה, נטען מהר), ואם אין – צילום מ-Pixabay
 async function photoFor(en, country, hero) {
   if (CURATED[en]) return hero || innerWidth > 900 ? CURATED[en].big : CURATED[en].src;
-  if (hero) return (await cachedPhoto(en, country)) || (await serverPhoto(en, country));
-  return (await wvPhoto(en)) || (await cachedPhoto(en, country)) || (await serverPhoto(en, country));
+  if (hero) return (await cachedPhoto(en, country)) || (await serverPhoto(en, country)) || (await wvPhoto(en)) || (await wikiPhoto(en)) || (await wikiPhoto(en + ', ' + country)) || (await wikiPhoto(country)) || CURATED['waytip hero'].big;
+  return (await wvPhoto(en)) || (await cachedPhoto(en, country)) || (await serverPhoto(en, country)) || (await wikiPhoto(en)) || (await wikiPhoto(country));
 }
 // מכינים את תמונת הכיסוי מראש (עד כמה שניות), כדי שהדף ייפתח כשהתמונה כבר מוכנה
 const preload = (src) => new Promise((res) => { if (!src) return res(null); const i = new Image(); i.decoding = 'async'; i.onload = () => res(src); i.onerror = () => res(null); i.src = src; });
@@ -228,11 +238,15 @@ function wzShow() {
 // יעד מהרשימה המהירה: מחפשים את השם באנגלית כדי לקבל את המזהה הנכון
 async function choose(p) {
   if (!p.lookup) return pick(p);
+  const cc = String(p.country_code || '').toUpperCase();
   try {
-    const d = await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(p.lookup)}&count=5&language=${isEN ? 'en' : 'he'}&format=json`)).json();
-    const r = (d.results || []).find((x) => x.country_code === p.country_code && x.feature_code !== 'AIRP') || (d.results || [])[0];
+    const d = await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(p.lookup)}&count=10&language=${isEN ? 'en' : 'he'}&format=json`)).json();
+    const rs = d.results || [];
+    const r = rs.find((x) => x.country_code === cc && x.feature_code === 'PCLI') || rs.find((x) => x.country_code === cc && x.feature_code !== 'AIRP') || (cc ? null : rs[0]);
     if (r) return pick(r);
   } catch (e) {}
+  // מדינה שלמה שלא נמצאה במאגר הערים (למשל קוסטה ריקה): מזהה מיוחד, הפרטים נטענים ב-openById
+  if (/^[A-Z]{2}$/.test(cc)) return pick({ id: 'c-' + cc.toLowerCase(), name: isEN ? p.lookup : (p.name || p.lookup), country: '', country_code: cc });
   toast('לא הצלחנו לטעון את היעד, נסו שוב');
 }
 window.wtChoose = (en, cc) => choose({ lookup: en, country_code: cc.toUpperCase() });
@@ -307,6 +321,19 @@ async function openById(id, fromWz) {
     await within(prepareCover(dest.enName, dest.countryEn), 2500);
     showDest(fromWz); setTimeout(hideLoader, 150); return;
   }
+  const cm = String(id).match(/^c-([a-z]{2})$/i);
+  if (cm) {
+    try {
+      const c = (await (await fetch(`https://restcountries.com/v3.1/alpha/${cm[1]}?fields=name,translations,latlng,cca2`)).json());
+      const r = Array.isArray(c) ? c[0] : c, heN = (r.translations && r.translations.heb && r.translations.heb.common) || r.name.common, enN = r.name.common;
+      dest = { key: 'c-' + cm[1].toLowerCase(), id: 'c-' + cm[1].toLowerCase(), name: isEN ? enN : heN, enName: enN, country: isEN ? enN : heN, countryEn: enN, cc: r.cca2, lat: r.latlng[0], lon: r.latlng[1] };
+      location.hash = 'd=' + dest.id;
+      await within(prepareCover(dest.enName, dest.countryEn), 2500);
+      showDest(fromWz);
+    } catch (e) { toast('לא הצלחתי לטעון את היעד'); }
+    finally { setTimeout(hideLoader, 150); }
+    return;
+  }
   try {
     const [he, en] = await Promise.all([
       fetch(`https://geocoding-api.open-meteo.com/v1/get?id=${id}&language=${isEN ? 'en' : 'he'}`).then((r) => r.json()),
@@ -319,7 +346,7 @@ async function openById(id, fromWz) {
   } catch (e) { toast('לא הצלחתי לטעון את היעד'); }
   finally { setTimeout(hideLoader, 150); }
 }
-(function fromHash() { const m = location.hash.match(/d=(\d+|a-[a-z0-9-]+)/); if (m) openById(m[1]); })();
+(function fromHash() { const m = location.hash.match(/d=(\d+|a-[a-z0-9-]+|c-[a-z]{2})/); if (m) openById(m[1]); })();
 $('home').onclick = (e) => { e.preventDefault(); history.replaceState(null, '', location.pathname); $('saveDest').classList.add('hidden'); $('destPage').classList.add('hidden'); $('landing').classList.remove('hidden'); scrollTo(0, 0); };
 
 // ================= תאריכים =================
@@ -469,6 +496,23 @@ async function heFill(list) {
   heBusy = true;
   try { await translateWeb(need); } finally { heBusy = false; }
   if (!isEN && dest) render();
+}
+// גלילה חלקה משלנו (ב-iOS גלילה חלקה מובנית קופצת בדפים ארוכים): מחשבים את היעד מחדש בכל פריים
+function smoothTo(el, offset = 90, ms = 750) {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const y0 = scrollY, t0 = performance.now();
+  const target = () => Math.max(0, el.getBoundingClientRect().top + scrollY - offset);
+  if (reduce) { scrollTo(0, target()); return; }
+  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const stop = () => { cancelled = true; };
+  let cancelled = false;
+  addEventListener('touchstart', stop, { once: true, passive: true }); addEventListener('wheel', stop, { once: true, passive: true });
+  (function step(now) {
+    if (cancelled) return;
+    const k = Math.min(1, (now - t0) / ms);
+    scrollTo(0, y0 + (target() - y0) * ease(k));
+    if (k < 1) requestAnimationFrame(step);
+  })(t0);
 }
 function keepPlace() {
   const cards = [...document.querySelectorAll('#web .pl')];
@@ -930,7 +974,7 @@ $('inspo').innerHTML = TRIPS.slice(0, 8).map(([k, v]) => { const [ic, d] = TRIP_
 document.querySelectorAll('.ins').forEach((b) => b.onclick = () => { W.trip = b.dataset.t; wzShow(); $('wz').scrollIntoView({ behavior: 'smooth', block: 'center' }); toast('נבחר: ' + T[b.dataset.t]); });
 
 // רמז גלילה בתחתית התמונה
-$('addRev').onclick = () => $('s-write').scrollIntoView({ behavior: 'smooth', block: 'start' });
+$('addRev').onclick = () => smoothTo($('s-write'), 100);
 document.querySelectorAll('.cue').forEach((c) => c.onclick = () => document.getElementById(c.dataset.go).scrollIntoView({ behavior: 'smooth', block: 'start' }));
 addEventListener('scroll', () => document.querySelectorAll('.cue').forEach((c) => c.classList.toggle('gone', scrollY > 60)), { passive: true });
 
