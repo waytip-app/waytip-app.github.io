@@ -189,7 +189,12 @@ function paint(el, en, country, alt, fallback = 'see', hero = false) {
     setTimeout(() => { if (mine === el._p) el.querySelectorAll('.artwait').forEach((x) => x.remove()); }, 700);
   });
 }
-function flag(cc) { return cc ? `<img src="https://flagcdn.com/w80/${cc.toLowerCase()}.png" alt="דגל">` : ''; }
+function flag(cc) {
+  if (!cc) return '';
+  const c = String(cc).toLowerCase(), emo = [...c.toUpperCase()].map((ch) => String.fromCodePoint(127397 + ch.charCodeAt(0))).join('');
+  // אם התמונה לא נטענת – מנסים פורמט אחר, ובסוף דגל אמוג'י (תמיד מופיע משהו)
+  return `<img src="https://flagcdn.com/w80/${c}.png" alt="" data-cc="${c}" data-emo="${emo}" referrerpolicy="no-referrer" onerror="var s=+this.dataset.t||0;this.dataset.t=s+1;if(s===0)this.src='https://flagcdn.com/${c}.svg';else if(s===1)this.src='https://flagpedia.net/data/flags/w160/${c}.png';else this.replaceWith(Object.assign(document.createElement('span'),{textContent:this.dataset.emo,style:'font-size:22px;line-height:1'}))">`;
+}
 
 // ================= דף הבית =================
 const POPULAR = [
