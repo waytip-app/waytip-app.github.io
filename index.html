@@ -202,21 +202,25 @@ setTimeout(function(){if(!window.__wtReady)send('app not ready after 8s','',0)},
 <script>
 /* אם קוד האתר לא נטען (למשל קבצים ישנים בזיכרון של הדפדפן) – טוענים מחדש פעם אחת */
 (function(){
-  function hardReload(){ try{ sessionStorage.setItem('wtReload','1'); }catch(e){} var go=function(){ location.replace(location.pathname + '?r=' + Date.now() + location.hash); };
+  function hardReload(){ try{ sessionStorage.setItem('wtReload',String(Date.now())); }catch(e){} var go=function(){ location.replace(location.pathname + '?r=' + Date.now() + location.hash); };
     try{ if (window.caches) caches.keys().then(function(k){ return Promise.all(k.map(function(x){ return caches.delete(x); })); }).then(go,go); else go(); }catch(e){ go(); } }
-  function chk(force){ if (window.__wtReady) return; if (!force && !window.__wtFail) return; try { if (sessionStorage.getItem('wtReload')) return; } catch(e){} hardReload(); }
+  function chk(force){ if (window.__wtReady) return; if (!force && !window.__wtFail) return; try { var tt=+sessionStorage.getItem('wtReload')||0; if (Date.now()-tt<40000) return; } catch(e){} hardReload(); }
   /* אם האתר לא התחיל לעבוד – מציגים הודעה עם כפתור, במקום מסך שנראה תקין וכלום לא מגיב */
   function banner(){ if (window.__wtReady || document.getElementById('wtBoot')) return;
     var d=document.createElement('div'); d.id='wtBoot'; d.setAttribute('role','alert');
     d.style.cssText='position:fixed;inset-inline:12px;bottom:92px;z-index:99999;background:#fff;color:#2d1f4d;border-radius:16px;padding:14px 16px;box-shadow:0 10px 30px rgba(106,75,176,.3);display:flex;gap:12px;align-items:center;justify-content:space-between;font:15px/1.4 system-ui,sans-serif;direction:rtl';
     d.innerHTML='<span id="wtBootT">האתר עדיין נטען…</span><button type="button" style="border:0;border-radius:999px;background:#e8607d;color:#fff;padding:10px 18px;font:inherit;cursor:pointer">טען מחדש</button>';
-    d.querySelector('button').onclick=function(){ try{ sessionStorage.removeItem('wtReload'); }catch(e){} hardReload(); };
+    d.querySelector('button').onclick=function(){ hardReload(); };
     document.body.appendChild(d);
     /* מציגים על המסך את הסיבה האמיתית לתקלה, כדי שאפשר יהיה לצלם ולתקן */
+    (function(){ var seen={}, bad=null; function go(u){ if (seen[u]||bad) return Promise.resolve(); seen[u]=1;
+        return fetch(u,{cache:'no-store'}).then(function(r){ if (!r.ok){ bad=u+' → HTTP '+r.status; return; } var ct=r.headers.get('content-type')||''; return r.text().then(function(t){ if (/html/i.test(ct)){ bad=u+' → '+ct; return; }
+          var re=/from\s*['"](\.\/[^'"]+)['"]|import\s*['"](\.\/[^'"]+)['"]/g, m, ps=[]; while((m=re.exec(t))){ ps.push(go(new URL(m[1]||m[2], u).href)); } return Promise.all(ps); }); }).catch(function(e){ bad=u+' → '+(e&&e.message||e); }); }
+      var m0=document.querySelector('script[type=module][src]'); if(!m0) return; go(m0.src).then(function(){ if (bad){ var q=document.createElement('div'); q.style.cssText='position:fixed;inset-inline:12px;bottom:170px;z-index:99999;background:#fff;color:#a33;border-radius:12px;padding:8px 12px;font:11px/1.4 monospace;direction:ltr;word-break:break-all;box-shadow:0 6px 20px rgba(0,0,0,.2)'; q.textContent=bad.slice(0,200); document.body.appendChild(q); } }); })();
     try{ var m=document.querySelector('script[type=module][src]'); if (m) import(m.src).then(function(){}, function(e){ var t=document.getElementById('wtBootT'); if (t) t.innerHTML='האתר עדיין נטען…<br><small style="opacity:.7;font-size:11px;direction:ltr;display:block;text-align:left;word-break:break-all">'+String(e && (e.message||e)).slice(0,160)+'</small>'; }); }catch(e){}
     var t=setInterval(function(){ if (window.__wtReady){ d.remove(); clearInterval(t); } },300); }
   /* אם הדפדפן הציג index.html ישן מהזיכרון – בודקים מול version.json (בלי מטמון) ומרעננים פעם אחת */
-  var V=/*V*/'ccb2c5cf91';
+  var V=/*V*/'fc108b1c97';
   try{ fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){ if (j && j.v && V && j.v!==V){ try{ if (sessionStorage.getItem('wtVer')===j.v) return; sessionStorage.setItem('wtVer', j.v); }catch(e){} hardReload(); } }).catch(function(){}); }catch(e){}
   setTimeout(function(){chk(false)}, 4000); setTimeout(banner, 6000); setTimeout(function(){chk(true)}, 14000);
 })();
