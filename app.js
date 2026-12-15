@@ -14,6 +14,8 @@ import './reviews-web.js?v=5e388bfba4';
 import { TRIPS, CATS, PREFS, PREF_GROUPS, T, KW, catFor } from './vocab.js?v=4e75a090ce';
 import { mini, TRIP_ICON } from './covers.js?v=c527c1a3bf';
 import { startRegistration, startAuthentication } from './vendor/webauthn.js';
+// חייב להיות מוגדר לפני כל קוד שרץ בטעינה (רשימת השמורים משתמשת בו מיד)
+const fmt = (s) => { const d = new Date(s); return d.getDate() + ' ב' + MONTHS[d.getMonth()]; };
 const HEART = (on) => `<svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>`;
 
 const $ = (id) => document.getElementById(id);
@@ -367,7 +369,6 @@ function months() {
   while (d <= e && set.size < 12) { set.add(d.getMonth() + 1); d.setMonth(d.getMonth() + 1); }
   return set;
 }
-const fmt = (s) => { const d = new Date(s); return d.getDate() + ' ב' + MONTHS[d.getMonth()]; };
 
 
 // ================= כפתורי סינון =================

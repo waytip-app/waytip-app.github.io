@@ -28,7 +28,7 @@
 <link rel="modulepreload" href="vendor/firebase/firebase-app.js">
 <link rel="modulepreload" href="vendor/firebase/firebase-auth.js">
 <link rel="modulepreload" href="vendor/firebase/firebase-firestore.js">
-<link rel="modulepreload" href="app.js?v=5ee6331aaf">
+<link rel="modulepreload" href="app.js?v=ed152a5303">
 <link rel="stylesheet" href="style.css?v=7aa3912d3c">
 </head>
 <body>
@@ -216,7 +216,7 @@ setTimeout(function(){if(!window.__wtReady)send('app not ready after 8s','',0)},
     try{ var m=document.querySelector('script[type=module][src]'); if (m) import(m.src).then(function(){}, function(e){ var t=document.getElementById('wtBootT'); if (t) t.innerHTML='האתר עדיין נטען…<br><small style="opacity:.7;font-size:11px;direction:ltr;display:block;text-align:left;word-break:break-all">'+String(e && (e.message||e)).slice(0,160)+'</small>'; }); }catch(e){}
     var t=setInterval(function(){ if (window.__wtReady){ d.remove(); clearInterval(t); } },300); }
   /* אם הדפדפן הציג index.html ישן מהזיכרון – בודקים מול version.json (בלי מטמון) ומרעננים פעם אחת */
-  var V=/*V*/'20294ea099';
+  var V=/*V*/'eda6e4ee71';
   try{ fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){ if (j && j.v && V && j.v!==V){ try{ if (sessionStorage.getItem('wtVer')===j.v) return; sessionStorage.setItem('wtVer', j.v); }catch(e){} hardReload(); } }).catch(function(){}); }catch(e){}
   setTimeout(function(){chk(false)}, 4000); setTimeout(banner, 6000); setTimeout(function(){chk(true)}, 14000);
 })();
@@ -224,7 +224,7 @@ setTimeout(function(){if(!window.__wtReady)send('app not ready after 8s','',0)},
 <script src="vendor/d3.min.js" defer></script>
 <script src="vendor/topojson.min.js" defer></script>
 <script src="globe.js?v=7a906545aa" defer></script>
-<script type="module" src="app.js?v=5ee6331aaf" onerror="window.__wtFail=1"></script>
+<script type="module" src="app.js?v=ed152a5303" onerror="window.__wtFail=1"></script>
 <nav class="bnav" aria-label="ניווט מהיר"><button type="button" id="bnHome" class="on"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>בית</span></button><button type="button" id="bnSearch"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>חיפוש</span></button><button type="button" id="bnSaved"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span>שמורים</span></button><button type="button" id="bnAcct"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>חשבון</span></button></nav>
 </body>
 </html>
