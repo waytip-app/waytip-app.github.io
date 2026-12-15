@@ -1,5 +1,5 @@
 // חלון התחברות: גוגל, מייל וסיסמה, או כניסה כאורח
-import { auth, loginGoogle, signupEmail, loginEmail, resetPassword, loginGuest, loginToken } from './firebase.js?v=2612151200';
+import { auth, loginGoogle, signupEmail, loginEmail, resetPassword, loginGuest, loginToken } from './firebase.js?v=2612151215';
 import { SERVER_URL } from './config.js?v=2611200322';
 import { startAuthentication } from './vendor/webauthn.js';
 const canPasskey = () => !!(window.PublicKeyCredential && navigator.credentials);

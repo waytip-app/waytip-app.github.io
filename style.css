@@ -916,9 +916,6 @@ html[data-theme=app] .aterms{margin-top:clamp(2px,.8vh,8px)}
 .cvt{position:absolute;top:12px;inset-inline-start:12px;display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.26);border:1px solid rgba(255,255,255,.6);color:#fff;font-size:13px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 html[data-theme=app] #sug{background:#fdf3f8;-webkit-backdrop-filter:none;backdrop-filter:none;z-index:30;box-shadow:0 14px 34px rgba(106,75,176,.22)}
 html[data-theme=app] #sug li:hover{background:#f5e6f1}
-/* רשימת ההצעות בתוך הכרטיס (דוחפת את מה שמתחתיה) ולא צפה מעל התוכן */
-html[data-theme=app] #sug{position:static;margin-top:10px;max-height:232px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-html[data-theme=app] #sug:empty{display:none}
 /* בלי "מסגרת" טעינה בכרטיסי מזג האוויר: הערכים מופיעים בהדרגה כשהם מוכנים */
 html[data-theme=app] .strip b{transition:opacity .4s}
 html[data-theme=app] .strip b.ld{display:inline;width:auto;height:auto;background:none;animation:none;border-radius:0;color:inherit;opacity:0}

@@ -4,9 +4,9 @@ import './a11y.js?v=2611200322';
 import {
   auth, db, logout, onAuthStateChanged, collection, query, where, getDocs,
   addDoc, serverTimestamp, esc, MONTHS, doc, getDoc, deleteDoc, removeUser, resendVerification,
-} from './firebase.js?v=2612151200';
-import { openAuth } from './account.js?v=2612151200';
-import { onSaved, isSaved, toggleSaved, syncSaved, savedList, clearLocalSaved } from './saved.js?v=2612151200';
+} from './firebase.js?v=2612151215';
+import { openAuth } from './account.js?v=2612151215';
+import { onSaved, isSaved, toggleSaved, syncSaved, savedList, clearLocalSaved } from './saved.js?v=2612151215';
 import { SERVER_URL, SITE_NAME } from './config.js?v=2611200322';
 import { loaderBlock, showLoader, hideLoader } from './loader.js?v=2612141620';
 import { parseVideo, videoButton } from './video.js?v=2611200322';
@@ -284,7 +284,7 @@ $('q').addEventListener('input', () => {
       if ($('q').value.trim() !== q) return;
       const seen = new Set(ex.map((x) => x.name));
       const found = (d.results || []).filter((p) => p.feature_code !== 'AIRP' && !seen.has(p.name));
-      lastList = [...ex, ...found].slice(0, 8);
+      lastList = [...ex, ...found].slice(0, 6);
       $('sug').innerHTML = lastList.map((p, i) => `<li><button type="button" data-i="${i}"><span class="flag" style="box-shadow:0 0 0 1px #ddd">${flag(p.country_code)}</span>${esc(p.name)} <small>${esc([p.admin1, p.country].filter(Boolean).join(', '))}</small></button></li>`).join('') || '<li><small>לא נמצא יעד</small></li>';
       $('sug').classList.remove('hidden');
       $('sug').querySelectorAll('[data-i]').forEach((b) => b.onclick = () => choose(lastList[+b.dataset.i]));
