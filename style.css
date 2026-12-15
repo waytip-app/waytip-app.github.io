@@ -919,3 +919,6 @@ html[data-theme=app] #sug li:hover{background:#f5e6f1}
 /* רשימת ההצעות בתוך הכרטיס (דוחפת את מה שמתחתיה) ולא צפה מעל התוכן */
 html[data-theme=app] #sug{position:static;margin-top:10px;max-height:232px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 html[data-theme=app] #sug:empty{display:none}
+/* בלי "מסגרת" טעינה בכרטיסי מזג האוויר: הערכים מופיעים בהדרגה כשהם מוכנים */
+html[data-theme=app] .strip b{transition:opacity .4s}
+html[data-theme=app] .strip b.ld{display:inline;width:auto;height:auto;background:none;animation:none;border-radius:0;color:inherit;opacity:0}
