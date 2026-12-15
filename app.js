@@ -476,12 +476,12 @@ function chipsGrouped(el, isOn, onClick) {
   el.querySelectorAll('.chip').forEach((c) => c.onclick = () => onClick(c.dataset.v));
 }
 function drawFilters() {
-  chips($('tripChips'), TRIPS, (k) => F.trip === k, (v) => { F.trip = v; openP = ''; showPanels(); loadWeather(); render(); }, 'הכל');
-  chips($('catChips'), CATS, (k) => F.cat === k, (v) => { F.cat = v; openP = ''; showPanels(); render(); }, 'הכל');
-  chipsGrouped($('prefChips'), (k) => F.prefs.has(k), (v) => { F.prefs.has(v) ? F.prefs.delete(v) : F.prefs.add(v); render(); });
+  chips($('tripChips'), TRIPS, (k) => F.trip === k, (v) => { F.trip = v; openP = ''; showPanels(); loadWeather(); goTop(); render(); }, 'הכל');
+  chips($('catChips'), CATS, (k) => F.cat === k, (v) => { F.cat = v; openP = ''; showPanels(); goTop(); render(); }, 'הכל');
+  chipsGrouped($('prefChips'), (k) => F.prefs.has(k), (v) => { F.prefs.has(v) ? F.prefs.delete(v) : F.prefs.add(v); goTop(); render(); });
   labels();
 }
-$('clearF').onclick = () => { F = { trip: '', cat: '', prefs: new Set() }; loadWeather(); render(); };
+$('clearF').onclick = () => { F = { trip: '', cat: '', prefs: new Set() }; loadWeather(); goTop(); render(); };
 const passR = (r) => (!F.trip || r.trip === F.trip) && (!F.cat || r.cat === F.cat) && [...F.prefs].every((p) => (r.tags || []).includes(p));
 const placeTags = (t) => Object.keys(KW).filter((k) => KW[k].test(t));
 const wTags = (w) => [...new Set([...(w.tags || []), ...placeTags((w.name || '') + ' ' + (w.text || '') + ' ' + (w.he || ''))])];
@@ -535,7 +535,7 @@ async function heFill(list) {
 function smoothTo(el, offset = 90, ms = 750) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const y0 = scrollY, t0 = performance.now();
-  const target = () => Math.max(0, el.getBoundingClientRect().top + scrollY - offset);
+  const target = () => (el ? Math.max(0, el.getBoundingClientRect().top + scrollY - offset) : 0);
   if (reduce) { scrollTo(0, target()); return; }
   const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
   const stop = () => { cancelled = true; };
@@ -548,7 +548,11 @@ function smoothTo(el, offset = 90, ms = 750) {
     if (k < 1) requestAnimationFrame(step);
   })(t0);
 }
+// אחרי הוספת סינון: חוזרים חלק לראש הדף (ומבטלים את עיגון המיקום בזמן הגלילה)
+let topUntil = 0;
+function goTop() { if (scrollY < 300) return; topUntil = performance.now() + 1500; smoothTo(null, 0, 650); }
 function keepPlace() {
+  if (performance.now() < topUntil) return () => {};
   const cards = [...document.querySelectorAll('#web .pl')];
   const top = cards.find((c) => c.getBoundingClientRect().bottom > 90);
   const lt = $('web').getBoundingClientRect().top;
