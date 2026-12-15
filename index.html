@@ -7,7 +7,7 @@
 <meta name="description" content="המלצות מאומתות ממטיילים לכל יעד בעולם, לפי עונה ואופי הטיול">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Varela+Round&display=swap" rel="stylesheet">
-<link rel="icon" type="image/png" href="assets/favicon.png?v=2">
+<link rel="icon" href="favicon.ico?v=3" sizes="any"><link rel="icon" type="image/png" sizes="48x48" href="assets/wt-icon-48.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="WayTip">
 <meta property="og:title" content="WayTip · הטיפ הנכון, בזמן הנכון">
@@ -17,7 +17,7 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://waytip-app.github.io/assets/og.jpg">
-<link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=2">
+<link rel="apple-touch-icon" href="assets/wt-touch-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f6e3f0">
 <meta name="color-scheme" content="light only">
@@ -216,7 +216,7 @@ setTimeout(function(){if(!window.__wtReady)send('app not ready after 8s','',0)},
     try{ var m=document.querySelector('script[type=module][src]'); if (m) import(m.src).then(function(){}, function(e){ var t=document.getElementById('wtBootT'); if (t) t.innerHTML='האתר עדיין נטען…<br><small style="opacity:.7;font-size:11px;direction:ltr;display:block;text-align:left;word-break:break-all">'+String(e && (e.message||e)).slice(0,160)+'</small>'; }); }catch(e){}
     var t=setInterval(function(){ if (window.__wtReady){ d.remove(); clearInterval(t); } },300); }
   /* אם הדפדפן הציג index.html ישן מהזיכרון – בודקים מול version.json (בלי מטמון) ומרעננים פעם אחת */
-  var V=/*V*/'eda6e4ee71';
+  var V=/*V*/'ccb2c5cf91';
   try{ fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){ if (j && j.v && V && j.v!==V){ try{ if (sessionStorage.getItem('wtVer')===j.v) return; sessionStorage.setItem('wtVer', j.v); }catch(e){} hardReload(); } }).catch(function(){}); }catch(e){}
   setTimeout(function(){chk(false)}, 4000); setTimeout(banner, 6000); setTimeout(function(){chk(true)}, 14000);
 })();
