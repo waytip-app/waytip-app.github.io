@@ -1,3 +1,4 @@
+import { T } from './vocab.js?v=2611200322';
 // איורים קטנים לכרטיסי מקומות וסוגי טיול (כשאין צילום)
 export const PAL={food:['#f4a261','#e76f51'],cafe:['#d4a373','#8d5b3a'],streetfood:['#f6bd60','#f28482'],see:['#8ecae6','#219ebc'],museum:['#cdb4db','#7b5ea7'],tour:['#90be6d','#43aa8b'],nature:['#a7c957','#386641'],hike:['#b5c99a','#5a7a3a'],beach:['#90e0ef','#0096c7'],kidsfun:['#ffd166','#ef476f'],sport:['#4cc9f0','#4361ee'],spa:['#e0c3fc','#8e7dbe'],night:['#3a0ca3','#7209b7'],shop:['#ffafcc','#c9184a'],stay:['#bde0fe','#5e60ce'],jewish:['#a2d2ff','#1d4e89'],transport:['#adb5bd','#495057'],tip:['#e9edc9','#6c8a45']};
 export const GLYPH={
@@ -23,8 +24,33 @@ let mid=0;
 // sunset tints: soft ground + purple, pink and peach ink (no hue gradients)
 const TINT={purple:['#efe6fb','#6a4bb0'],pink:['#fde4ea','#d4506f'],peach:['#ffeadd','#e07a4f']};
 const CAT_TINT={see:'purple',museum:'purple',night:'purple',stay:'purple',jewish:'purple',transport:'purple',spa:'pink',shop:'pink',kidsfun:'pink',food:'peach',cafe:'peach',streetfood:'peach',tour:'peach',nature:'peach',hike:'peach',beach:'purple',sport:'pink',tip:'peach'};
+const G={
+ a:'linear-gradient(160deg,#7d5fc0,#d9709a 60%,#f4a583)',
+ f:'linear-gradient(160deg,#f4a583,#ec7f95 70%,#c76fb0)',
+ n:'linear-gradient(160deg,#3d2a7a,#8a5cc4 60%,#e46f9a)',
+ b:'linear-gradient(160deg,#9a7bdc,#e98fb8 60%,#f8b99a)',
+ c:'linear-gradient(160deg,#6f58b8,#a86fc8 55%,#f08fb0)'};
+const CG={nature:'a',hike:'a',tour:'a',sport:'a',food:'f',cafe:'f',streetfood:'f',night:'n',beach:'b',spa:'b',shop:'b',kidsfun:'b',see:'c',museum:'c',jewish:'c',transport:'c',stay:'c',tip:'c'};
+const IC={
+ see:'M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2 3 8h18z',
+ museum:'M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2 3 8h18z',
+ tour:'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0zM12 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+ nature:'m8 3 4 8 5-5 5 15H2z',hike:'m8 3 4 8 5-5 5 15H2z',
+ beach:'M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1',
+ food:'M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7',
+ streetfood:'M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7',
+ cafe:'M10 2v2M14 2v2M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1M6 2v2',
+ night:'M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z',
+ shop:'M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0',
+ spa:'M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10zM2 21c0-3 1.9-5.5 5-7',
+ kidsfun:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01',
+ sport:'M22 12h-4l-3 9L9 3l-3 9H2',
+ stay:'M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9',
+ jewish:'M12 3l7.5 13h-15zM12 21 4.5 8h15z',
+ transport:'M8 6v6M16 6v6M2 12h20M7 18H4a2 2 0 0 1-2-2V6a4 4 0 0 1 4-4h12a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2h-2M9 18h6M18 18v2M6 18v2',
+ tip:'M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.3 1.5 3.5.7.7 1.3 1.5 1.5 2.5M9 18h6M10 22h4'};
+// כיסוי לכרטיס בלי צילום: גוון שקיעה לפי קטגוריה + תגית זכוכית עם אייקון קו
 export function mini(cat){
- const [bg,ink]=TINT[CAT_TINT[cat]||'purple'];
- const g=(GLYPH[cat]||GLYPH.see).replace(/(fill|stroke)="#fff"/g,'$1="currentColor"');
- return `<svg viewBox="0 0 400 230" preserveAspectRatio="xMidYMid slice" style="color:${ink}"><rect width="400" height="230" fill="${bg}"/>${g}</svg>`}
+ const k=G[CG[cat]]?CG[cat]:'c', d=IC[cat]||IC.see;
+ return `<div class="cv" style="background:${G[k]}"><span class="cvt"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>${T[cat]||''}</span></div>`}
 export const TRIP_ICON={couple:'see',honeymoon:'spa',army:'hike',backpack:'tour',solo:'cafe',girls:'shop',friends:'night',bachelor:'night',family:'kidsfun',teens:'sport',multigen:'stay',seniors:'museum',business:'transport',short:'food'};
