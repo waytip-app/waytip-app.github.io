@@ -209,12 +209,14 @@ setTimeout(function(){if(!window.__wtReady)send('app not ready after 8s','',0)},
   function banner(){ if (window.__wtReady || document.getElementById('wtBoot')) return;
     var d=document.createElement('div'); d.id='wtBoot'; d.setAttribute('role','alert');
     d.style.cssText='position:fixed;inset-inline:12px;bottom:92px;z-index:99999;background:#fff;color:#2d1f4d;border-radius:16px;padding:14px 16px;box-shadow:0 10px 30px rgba(106,75,176,.3);display:flex;gap:12px;align-items:center;justify-content:space-between;font:15px/1.4 system-ui,sans-serif;direction:rtl';
-    d.innerHTML='<span>האתר עדיין נטען…</span><button type="button" style="border:0;border-radius:999px;background:#e8607d;color:#fff;padding:10px 18px;font:inherit;cursor:pointer">טען מחדש</button>';
+    d.innerHTML='<span id="wtBootT">האתר עדיין נטען…</span><button type="button" style="border:0;border-radius:999px;background:#e8607d;color:#fff;padding:10px 18px;font:inherit;cursor:pointer">טען מחדש</button>';
     d.querySelector('button').onclick=function(){ try{ sessionStorage.removeItem('wtReload'); }catch(e){} hardReload(); };
     document.body.appendChild(d);
+    /* מציגים על המסך את הסיבה האמיתית לתקלה, כדי שאפשר יהיה לצלם ולתקן */
+    try{ var m=document.querySelector('script[type=module][src]'); if (m) import(m.src).then(function(){}, function(e){ var t=document.getElementById('wtBootT'); if (t) t.innerHTML='האתר עדיין נטען…<br><small style="opacity:.7;font-size:11px;direction:ltr;display:block;text-align:left;word-break:break-all">'+String(e && (e.message||e)).slice(0,160)+'</small>'; }); }catch(e){}
     var t=setInterval(function(){ if (window.__wtReady){ d.remove(); clearInterval(t); } },300); }
   /* אם הדפדפן הציג index.html ישן מהזיכרון – בודקים מול version.json (בלי מטמון) ומרעננים פעם אחת */
-  var V=/*V*/'0d9c08297b';
+  var V=/*V*/'20294ea099';
   try{ fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){ if (j && j.v && V && j.v!==V){ try{ if (sessionStorage.getItem('wtVer')===j.v) return; sessionStorage.setItem('wtVer', j.v); }catch(e){} hardReload(); } }).catch(function(){}); }catch(e){}
   setTimeout(function(){chk(false)}, 4000); setTimeout(banner, 6000); setTimeout(function(){chk(true)}, 14000);
 })();
