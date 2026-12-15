@@ -403,21 +403,55 @@ async function loadWeather() {
   const f = $('from').value, t = $('to').value || f;
   $('dSub').textContent = (f ? `${fmt(f)} – ${fmt(t)}` : 'בחרו תאריכים') + (F.trip ? ' · ' + T[F.trip] : '');
   if (!f) return;
-  ['fDay', 'fNight', 'fRain'].forEach((k) => $(k).classList.add('ld'));
-  const back = (s, n) => { const d = new Date(s); d.setFullYear(d.getFullYear() - n); return iso(d); };
-  let n = 1, s = back(f, 1), e = back(t, 1);
-  if (new Date(e) > new Date(Date.now() - 7 * 864e5)) { n = 2; s = back(f, 2); e = back(t, 2); }
-  if (new Date(e) - new Date(s) > 92 * 864e5) { const d = new Date(s); d.setDate(d.getDate() + 92); e = iso(d); }
+  const ids = ['fDay', 'fNight', 'fRain'];
+  ids.forEach((k) => $(k).classList.add('ld'));
+  const my = ++wxSeq;
+  const D = 864e5, d0 = new Date(f + 'T00:00:00Z'), d1 = new Date(t + 'T00:00:00Z');
+  const days = Math.max(1, Math.round((d1 - d0) / D) + 1);
+  const today = new Date(iso(new Date()) + 'T00:00:00Z');
+  const daily = 'temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max';
+  const mean = (a) => { const v = a.filter((x) => x != null); return v.length ? v.reduce((x, y) => x + y, 0) / v.length : null; };
   try {
-    const d = (await (await fetch(`https://archive-api.open-meteo.com/v1/archive?latitude=${dest.lat}&longitude=${dest.lon}&start_date=${s}&end_date=${e}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=auto`)).json()).daily;
-    const avg = (a) => Math.round(a.filter((x) => x != null).reduce((x, y) => x + y, 0) / a.length);
-    const night = avg(d.temperature_2m_min), rainy = d.precipitation_sum.filter((x) => x > 1).length, days = d.time.length;
-    $('fDay').textContent = avg(d.temperature_2m_max) + '°'; $('fNight').textContent = night + '°';
+    let tmax, tmin, rain, label;
+    if (d1 >= today && d0 - today <= 15 * D) {
+      // תאריכים קרובים (עד 16 יום): תחזית אמיתית
+      const e = new Date(Math.min(d1, new Date(today.getTime() + 15 * D)));
+      const q = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${dest.lat}&longitude=${dest.lon}&start_date=${iso(d0 < today ? today : d0)}&end_date=${iso(e)}&daily=${daily}&timezone=auto`)).json();
+      const dd = q.daily;
+      tmax = mean(dd.temperature_2m_max); tmin = mean(dd.temperature_2m_min);
+      rain = dd.time.map((_, k) => (dd.precipitation_sum[k] >= 1 || (dd.precipitation_probability_max[k] || 0) >= 60 ? 1 : 0)).reduce((x, y) => x + y, 0);
+      label = 'תחזית לתאריכים';
+      rain = { n: rain, of: dd.time.length };
+    } else {
+      // רחוק יותר: ממוצע של 5 השנים האחרונות לאותם תאריכים (ולא שנה אחת בודדת)
+      const yrs = []; const cur = new Date().getUTCFullYear();
+      for (let y = cur - 1; y >= cur - 5; y--) yrs.push(y);
+      const res = await Promise.all(yrs.map(async (y) => {
+        const a = new Date(d0), b = new Date(d1); const span = d1.getFullYear() - d0.getFullYear();
+        a.setUTCFullYear(y); b.setUTCFullYear(y + span);
+        if (b - a > 92 * D) b.setTime(a.getTime() + 92 * D);
+        if (b >= today - 7 * D) return null;
+        try { return (await (await fetch(`https://archive-api.open-meteo.com/v1/archive?latitude=${dest.lat}&longitude=${dest.lon}&start_date=${iso(a)}&end_date=${iso(b)}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=auto`)).json()).daily; } catch (e) { return null; }
+      }));
+      const ok = res.filter((r) => r && r.time && r.time.length);
+      if (!ok.length) throw new Error('no data');
+      tmax = mean(ok.map((r) => mean(r.temperature_2m_max))); tmin = mean(ok.map((r) => mean(r.temperature_2m_min)));
+      const per = ok.map((r) => ({ n: r.precipitation_sum.filter((x) => x >= 1).length, of: r.time.length }));
+      rain = { n: mean(per.map((x) => x.n)), of: per[0].of };
+      label = `ממוצע ${ok.length} שנים לתאריכים`;
+    }
+    if (my !== wxSeq) return;
+    const night = Math.round(tmin);
+    $('fDay').textContent = Math.round(tmax) + '°'; $('fNight').textContent = night + '°';
+    $('fDayT').textContent = label;
     $('fWear').textContent = night < 8 ? 'מעיל חם בערב' : night < 15 ? 'ז׳קט קל בערב' : 'בגדים קלים';
-    $('fRain').textContent = `${rainy} מתוך ${days}`; $('fRainT').textContent = rainy > days / 3 ? 'כדאי מטריה' : 'רוב הימים יבשים';
-  } catch (err) { $('fDay').textContent = $('fNight').textContent = $('fRain').textContent = '–'; }
-  ['fDay', 'fNight', 'fRain'].forEach((k) => $(k).classList.remove('ld'));
+    const rn = Math.round(rain.n);
+    $('fRain').textContent = rn === 0 && rain.n > 0 ? 'פחות מיום' : `${rn} מתוך ${rain.of}`;
+    $('fRainT').textContent = rain.n > rain.of / 3 ? 'כדאי מטריה' : rain.n >= 1 ? 'יום או יומיים של גשם' : 'רוב הימים יבשים';
+  } catch (err) { if (my === wxSeq) { $('fDay').textContent = $('fNight').textContent = $('fRain').textContent = '–'; } }
+  if (my === wxSeq) ids.forEach((k) => $(k).classList.remove('ld'));
 }
+var wxSeq = 0;
 
 let loadingR = false, loadingW = false;
 async function loadReviews() {

@@ -25,11 +25,11 @@
 <link rel="preload" href="data/land-110m.json" as="fetch" crossorigin>
 <link rel="preload" href="vendor/d3.min.js" as="script">
 <link rel="preload" href="vendor/topojson.min.js" as="script">
-<link rel="modulepreload" href="app.js?v=2612151040">
+<link rel="modulepreload" href="app.js?v=2612151100">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
-<link rel="stylesheet" href="style.css?v=2612151040">
+<link rel="stylesheet" href="style.css?v=2612151100">
 </head>
 <body>
 <a class="skip" href="#main">דילוג לתוכן הראשי</a>
@@ -103,7 +103,7 @@
       <h1 id="dName"></h1>
       <div class="sub" id="dSub"></div>
       <div class="strip">
-        <div><span>טמפרטורה ביום</span><b id="fDay">–</b><em>ממוצע לתאריכים (שנה שעברה)</em></div>
+        <div><span>טמפרטורה ביום</span><b id="fDay">–</b><em id="fDayT">ממוצע 5 שנים לתאריכים</em></div>
         <div><span>בלילה</span><b id="fNight">–</b><em id="fWear"></em></div>
         <div><span>ימי גשם</span><b id="fRain">–</b><em id="fRainT"></em></div>
         <div><span>המלצות מאומתות</span><b id="fCount">–</b><em id="fCountT"></em></div>
@@ -178,7 +178,7 @@
 <footer><div class="wrap">
   <div><b style="color:var(--ink)">WayTip</b> · מופעל על ידי ORSO DIGITAL · <a href="mailto:orso@outlook.co.il">orso@outlook.co.il</a></div>
   <nav class="foot-links" aria-label="מידע משפטי"><a href="terms.html">תנאי שימוש</a><a href="privacy.html">מדיניות פרטיות</a><a href="accessibility.html">הצהרת נגישות</a><button type="button" class="lnk hidden" id="delAcc">מחיקת החשבון שלי</button></nav>
-  <div class="foot-note">ההמלצות באתר הן דעתם האישית של המטיילים שכתבו אותן, ואינן המלצה של האתר. מזג האוויר מבוסס על נתוני השנה שעברה ואינו תחזית. צילומים: <a href="https://pixabay.com" target="_blank" rel="noopener">Pixabay</a> ו-Wikimedia Commons.</div>
+  <div class="foot-note">ההמלצות באתר הן דעתם האישית של המטיילים שכתבו אותן, ואינן המלצה של האתר. מזג האוויר: תחזית ל-16 הימים הקרובים, ומעבר לכך ממוצע של 5 השנים האחרונות. צילומים: <a href="https://pixabay.com" target="_blank" rel="noopener">Pixabay</a> ו-Wikimedia Commons.</div>
   <details class="credits"><summary>קרדיט לצילומים</summary><ul dir="ltr">
     <li>Landing photo – <a href="https://pixabay.com/" target="_blank" rel="noopener">Pixabay</a>, Pixabay Content License</li>
     <li>Colosseum – Vassil, <a href="https://commons.wikimedia.org/wiki/File:Colosseum_in_Rome-April_2007-1-_copie_2B.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li>
@@ -205,8 +205,8 @@ setTimeout(function(){if(!window.__wtReady)send('app not ready after 8s','',0)},
 </script>
 <script src="vendor/d3.min.js" defer></script>
 <script src="vendor/topojson.min.js" defer></script>
-<script src="globe.js?v=2612151040" defer></script>
-<script type="module" src="app.js?v=2612151040" onerror="window.__wtFail=1"></script>
+<script src="globe.js?v=2612151100" defer></script>
+<script type="module" src="app.js?v=2612151100" onerror="window.__wtFail=1"></script>
 <nav class="bnav" aria-label="ניווט מהיר"><button type="button" id="bnHome" class="on"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>בית</span></button><button type="button" id="bnSearch"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>חיפוש</span></button><button type="button" id="bnSaved"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span>שמורים</span></button><button type="button" id="bnAcct"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>חשבון</span></button></nav>
 </body>
 </html>
