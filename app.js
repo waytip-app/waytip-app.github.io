@@ -373,7 +373,7 @@ function months() {
 
 // ================= כפתורי סינון =================
 let openP='';
-document.querySelectorAll('.fbtn').forEach(b=>b.onclick=e=>{e.stopPropagation();openP=openP===b.dataset.p?'':b.dataset.p;showPanels()});
+document.querySelectorAll('.fbtn').forEach(b=>b.onclick=e=>{e.stopPropagation();openP=openP===b.dataset.p?'':b.dataset.p;showPanels();const fb=document.querySelector('.fbar');if(openP&&fb.getBoundingClientRect().bottom>innerHeight-90)smoothTo(fb,84,350)});
 document.querySelectorAll('.pdone').forEach(b=>b.onclick=()=>{openP='';showPanels();document.querySelector('.fbar').scrollIntoView({behavior:'smooth',block:'nearest'})});
 function showPanels(){document.querySelectorAll('.fbtn').forEach(b=>{b.classList.toggle('open',b.dataset.p===openP);b.setAttribute('aria-expanded',b.dataset.p===openP)});document.querySelectorAll('[data-panel]').forEach(p=>p.classList.toggle('hidden',p.dataset.panel!==openP))}
 document.addEventListener('click',e=>{if(openP&&!e.composedPath().some(n=>n.classList&&n.classList.contains('fbar'))){openP='';showPanels()}});

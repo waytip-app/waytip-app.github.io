@@ -919,3 +919,12 @@ html[data-theme=app] #sug li:hover{background:#f5e6f1}
 /* בלי "מסגרת" טעינה בכרטיסי מזג האוויר: הערכים מופיעים בהדרגה כשהם מוכנים */
 html[data-theme=app] .strip b{transition:opacity .4s}
 html[data-theme=app] .strip b.ld{display:inline;width:auto;height:auto;background:none;animation:none;border-radius:0;color:inherit;opacity:0}
+/* חלונית סינון פתוחה: תמיד נכנסת במסך. האפשרויות נגללות בפנים וכפתור "סיימתי" נשאר גלוי מעל התפריט התחתון */
+html[data-theme=app] .fbar{--fgap:20px;box-sizing:border-box;display:flex;flex-direction:column;max-height:calc(100vh - 84px - var(--fgap));max-height:calc(100dvh - 84px - var(--fgap))}
+html[data-theme=app] .fbar>.wrap{display:flex;flex-direction:column;min-height:0;width:100%;box-sizing:border-box}
+.fbar .fbtns,.fpanel .pdone{flex:none}
+html[data-theme=app] .fpanel:not(.hidden){display:flex;flex-direction:column;min-height:0;margin-bottom:12px}
+.fpanel>.fscroll,.fpanel>.chips{min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.fpanel .pdone{align-self:flex-start;margin-inline:0}
+@media(max-width:760px){html[data-theme=app] .fbar{--fgap:calc(88px + env(safe-area-inset-bottom))}}
+@media(max-height:520px){html[data-theme=app] .fbar{position:relative;top:0;max-height:none}}
